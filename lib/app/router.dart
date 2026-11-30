@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,16 +29,52 @@ const _needsRoute = [
   '/mission',
   '/final',
   '/quiz',
+  '/complete',
 ];
 
+bool _matchesPath(String path, String prefix) =>
+    path == prefix || path.startsWith('$prefix/');
+
+/// Eén centrale toegangscontrole, ook voor rechtstreeks geopende links.
+String? routeAccessRedirect({
+  required String path,
+  required bool safetyAccepted,
+  required bool hasRoute,
+  required bool finalMissionCompleted,
+  required bool developerToolsAllowed,
+}) {
+  final needsRoute = _needsRoute.any((prefix) => _matchesPath(path, prefix));
+  if (!safetyAccepted && (needsRoute || path == '/routes')) return '/safety';
+  if (!hasRoute && needsRoute) return '/routes';
+  if (_matchesPath(path, '/developer') && !developerToolsAllowed) {
+    return '/settings';
+  }
+  if (_matchesPath(path, '/quiz') &&
+      path != '/quiz/pre' &&
+      path != '/quiz/post') {
+    return '/route';
+  }
+  if ((path == '/quiz/post' || path == '/complete') && !finalMissionCompleted) {
+    return '/final';
+  }
+  return null;
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(progressProvider, (_, _) => refresh.value++);
+  final router = GoRouter(
     initialLocation: '/',
+    refreshListenable: refresh,
     redirect: (context, state) {
-      final hasRoute = ref.read(progressProvider).routeId != null;
-      final path = state.matchedLocation;
-      if (!hasRoute && _needsRoute.any(path.startsWith)) return '/routes';
-      return null;
+      final progress = ref.read(progressProvider);
+      return routeAccessRedirect(
+        path: state.matchedLocation,
+        safetyAccepted: progress.safetyAccepted,
+        hasRoute: ref.read(selectedRouteProvider) != null,
+        finalMissionCompleted: progress.finalMissionCompleted,
+        developerToolsAllowed: ref.read(devModeProvider),
+      );
     },
     routes: [
       GoRoute(path: '/', builder: (_, _) => const StartScreen()),
@@ -94,4 +131,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/developer', builder: (_, _) => const DeveloperScreen()),
     ],
   );
+  ref.onDispose(router.dispose);
+  ref.onDispose(refresh.dispose);
+  return router;
 });

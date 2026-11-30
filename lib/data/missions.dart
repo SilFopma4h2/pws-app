@@ -16,6 +16,7 @@
 // ongeveer horizontaal op y ≈ 0.6.
 
 import '../models/mission_model.dart';
+import 'historical_sources.dart';
 
 const List<String> trueFalseOptions = ['Juist', 'Onjuist'];
 
@@ -25,108 +26,59 @@ const List<String> trueFalseOptions = ['Juist', 'Onjuist'];
 const Map<String, Mission> missionsA = {
   'hartenstein': Mission(
     id: 'm_hartenstein_a',
-    title: 'Het grote plan',
+    title: 'Hartenstein: het begin van het verhaal',
+    designId: 'MS01',
+    contentStatus: MissionContentStatus.concept,
+    // Fase 11.1: alleen de inhoudelijk passende actuele koppeling.
+    // Oorspronkelijke pakketlabels blijven in het inhoudspakket bewaard.
+    learningGoalIds: ['L10'],
+    requirementIds: ['E01', 'E02', 'E03', 'E04', 'E05', 'E08', 'E17'],
+    sources: phase11HartensteinSources,
+    observationInstruction:
+        'Bekijk de buitenkant alleen vanaf een goedgekeurde plek en bij veilige '
+        'stilstand. Toegang tot het museum is niet nodig. Gebruik een '
+        'ongeschikte stop niet en overleg met je begeleider.',
+    // Lokale proefdoelen naast de centrale definitie van L10.
+    learningGoals: [
+      'De leerling kan benoemen dat Hartenstein in 1944 een Brits '
+          'hoofdkwartier was.',
+      'De leerling kan de functie van Hartenstein in 1944 vergelijken met '
+          'de huidige museumfunctie.',
+      'De leerling kan uitleggen dat een gebouw een andere functie kan '
+          'krijgen terwijl de geschiedenis bewaard blijft.',
+    ],
     intro:
-        'In dit huis zaten in 1944 de leiders van de Britse soldaten. Ontdek '
-        'wat hun plan was.',
+        'Onderzoek hoe de functie van Hartenstein veranderde en wat een '
+        'historische plek kan vertellen.',
+    // Bestaande aanwijzing blijft behouden voor de huidige eindmissies.
+    // De afstandsinhoud ervan is geen nieuw gecontroleerd onderdeel van MS01.
+    transitionNote:
+        'Deze proefmissie gebruikt voorlopig de bestaande routeaanwijzing '
+        'voor de oude eindmissie. Die aanwijzing is geen nieuw gecontroleerd '
+        'onderdeel van MS01.',
     clueId: 'clue_distance',
     keyInsight:
-        'De geallieerden wilden de brug over de Rijn in Arnhem veroveren. '
-        'Maar ze landden ver van die brug.',
+        'Een gebouw kan een andere functie krijgen terwijl de geschiedenis '
+        'bewaard blijft.',
     completionText:
-        'Goed gedaan! Jullie weten nu wat het plan was: de brug in Arnhem '
-        'veroveren.',
+        'Je hebt de vraag over de functie van Hartenstein afgerond. '
+        'Leg in je eigen woorden het verschil tussen toen en nu uit.',
     tasks: [
       MissionTask(
         id: 'a_h1',
-        type: MissionType.mapQuestion,
-        prompt:
-            'Tik op de plek van de brug in Arnhem. Die brug wilden de '
-            'geallieerden veroveren.',
-        mapLabels: [
-          MapLabel('Wolfheze', 0.12, 0.14),
-          MapLabel('Oosterbeek', 0.36, 0.38),
-          MapLabel('ARNHEM', 0.76, 0.30),
-          MapLabel('Rijn', 0.58, 0.68),
-        ],
-        mapPoints: [
-          MapPoint('A', 0.17, 0.24),
-          MapPoint('B', 0.40, 0.48),
-          MapPoint('C', 0.79, 0.575),
-        ],
-        options: [
-          'A – de hei bij Wolfheze',
-          'B – Oosterbeek',
-          'C – bij Arnhem, op de rivier',
-        ],
-        correctIndices: {2},
-        wrongFeedback: 'Nog niet. Een brug ligt altijd over water.',
-        hints: ['Zoek de rivier op de kaart.', 'Kijk bij de grootste stad.'],
-        explanation:
-            'Klopt! Punt C ligt bij Arnhem, op de rivier. Daar lag de brug.',
-      ),
-      MissionTask(
-        id: 'a_h2',
-        type: MissionType.textInput,
-        prompt: 'Over welke rivier lag de brug in Arnhem? Typ de naam.',
-        acceptedAnswers: ['Rijn', 'Nederrijn', 'Neder-Rijn', 'de Rijn'],
-        wrongFeedback: 'Nog niet. De naam staat in de uitleg en op de kaart.',
-        hints: ['De naam heeft vier letters en begint met een R.'],
-        explanation: 'Goed! Het is de Rijn.',
-      ),
-      MissionTask(
-        id: 'a_h3',
-        type: MissionType.informationCombination,
-        prompt:
-            'Lees de kaartjes. Welke TWEE dingen maakten het moeilijk om snel '
-            'bij de brug te komen?',
-        infoCards: [
-          'De soldaten landden op de hei. Die lag ongeveer 10 kilometer van '
-              'de brug.',
-          'Er waren te weinig vliegtuigen. Niet alle soldaten kwamen op de '
-              'eerste dag.',
-          'Op 17 september was de brug nog heel.',
-        ],
-        options: [
-          'De soldaten landden ver van de brug.',
-          'Niet alle soldaten kwamen op de eerste dag.',
-          'De brug was al kapot.',
-        ],
-        correctIndices: {0, 1},
-        wrongFeedback: 'Nog niet. Kies alleen wat op de kaartjes staat.',
-        hints: ['Eén antwoord klopt niet met het laatste kaartje.'],
-        explanation:
-            'Goed gecombineerd! Ver lopen en weinig soldaten tegelijk: zo '
-            'kregen de Duitsers tijd om zich voor te bereiden.',
-      ),
-      MissionTask(
-        id: 'a_h4',
-        type: MissionType.trueFalse,
-        prompt:
-            'Vanuit dit huis werd in 1944 de verdediging van Oosterbeek '
-            'geleid.',
-        options: trueFalseOptions,
-        correctIndices: {0},
-        wrongFeedback: 'Nog niet. Lees de laatste alinea van de uitleg.',
-        hints: ['Wat is een hoofdkwartier?'],
-        explanation:
-            'Juist! Generaal Urquhart gaf vanuit Hartenstein zijn bevelen.',
-      ),
-      MissionTask(
-        id: 'a_h5',
         type: MissionType.multipleChoice,
-        prompt: 'Wat is Villa Hartenstein nu?',
-        options: [
-          'Een museum over de Slag om Arnhem.',
-          'Een school.',
-          'Een hotel voor toeristen.',
+        prompt: 'Welke functie had Hartenstein in 1944?',
+        options: ['Museum', 'Brits hoofdkwartier', 'Gemeentehuis'],
+        correctIndices: {1},
+        wrongFeedback:
+            'Nog niet. Lees in het dossier welke functie Hartenstein tijdens '
+            'de Slag om Arnhem had.',
+        hints: [
+          'Een hoofdkwartier is een plek van waaruit leiding wordt gegeven.',
         ],
-        correctIndices: {0},
-        wrongFeedback: 'Nog niet. Kijk eens naar het bord bij de ingang.',
-        hints: ['Het heet het Airborne ...'],
         explanation:
-            'Klopt! In het Airborne Museum kun je zien wat hier in 1944 '
-            'gebeurde.',
+            'In 1944 had het gebouw een militaire functie; nu helpt het '
+            'museum bezoekers het verleden te begrijpen.',
       ),
     ],
   ),
@@ -190,7 +142,7 @@ const Map<String, Mission> missionsA = {
         options: [
           'Zodat we deze mensen niet vergeten.',
           'Zodat ze een prijs kunnen winnen.',
-          'Omdat de begraafplaats anders dicht gaat.',
+          'Omdat de begraafplaats anders dichtgaat.',
         ],
         correctIndices: {0},
         wrongFeedback: 'Denk rustig na over wat herdenken betekent.',
@@ -522,9 +474,9 @@ const Map<String, Mission> missionsA = {
         type: MissionType.matching,
         prompt: 'Koppel iedere persoon aan het juiste land.',
         pairs: [
+          MatchPair('Jacob Groenewoud', 'Nederlandse kapitein'),
           MatchPair('John Grayburn', 'Britse luitenant'),
           MatchPair('Viktor Gräbner', 'Duitse kapitein'),
-          MatchPair('Jacob Groenewoud', 'Nederlandse kapitein'),
         ],
         wrongFeedback: 'Nog niet. Lees de tweede alinea van de uitleg.',
         hints: ['Groenewoud klinkt als een Nederlandse naam.'],
@@ -581,153 +533,54 @@ const Map<String, Mission> missionsA = {
 const Map<String, Mission> missionsB = {
   'hartenstein': Mission(
     id: 'm_hartenstein_b',
-    title: 'Plan en werkelijkheid',
+    title: 'Hartenstein: het begin van het verhaal',
+    designId: 'MS01',
+    contentStatus: MissionContentStatus.concept,
+    // Fase 11.1: L10 is relevant maar hier nog slechts gedeeltelijk verwerkt.
+    // Afronding van deze reflectie bewijst geen beheersing van L10.
+    learningGoalIds: ['L10'],
+    requirementIds: ['E01', 'E02', 'E03', 'E04', 'E05', 'E08', 'E17'],
+    sources: phase11HartensteinSources,
+    observationInstruction:
+        'Bekijk de buitenkant alleen vanaf een goedgekeurde plek en bij veilige '
+        'stilstand. Toegang tot het museum is niet nodig. Gebruik een '
+        'ongeschikte stop niet en overleg met je begeleider.',
+    // Lokale proefdoelen naast de centrale definitie van L10.
+    learningGoals: [
+      'De leerling kan uitleggen wat een historische locatie zichtbaar '
+          'maakt en waarom aanvullende bronnen nodig zijn.',
+      'De leerling kan het gebouw verbinden met de functie tijdens de '
+          'Slag om Arnhem en de bredere context van Market Garden.',
+    ],
     intro:
-        'In deze villa zat het hoofdkwartier van generaal Urquhart. Vergelijk '
-        'het plan van Market Garden met wat er in werkelijkheid gebeurde.',
+        'Onderzoek hoe een historische locatie en aanvullende informatie '
+        'elkaar aanvullen.',
+    // Bestaande aanwijzing blijft behouden voor de huidige eindmissies.
+    // De afstandsinhoud ervan is geen nieuw gecontroleerd onderdeel van MS01.
+    transitionNote:
+        'Deze proefmissie gebruikt voorlopig de bestaande routeaanwijzing '
+        'voor de oude eindmissie. Die aanwijzing is geen nieuw gecontroleerd '
+        'onderdeel van MS01.',
     clueId: 'clue_distance',
-    keyInsight:
-        'Market Garden was een gok op snelheid. Landingen verspreid over '
-        'meerdere dagen, ver van de brug, slechte verbindingen en genegeerde '
-        'inlichtingen maakten die snelheid onmogelijk.',
+    keyInsight: 'Erfgoed en historische bronnen vullen elkaar aan.',
     completionText:
-        'Jullie hebben het plan van Market Garden vergeleken met de '
-        'uitvoering en de zwakke plekken blootgelegd.',
+        'Je hebt de reflectie afgerond. Vergelijk je redenering met de '
+        'voorbeeldargumenten; je antwoord is niet automatisch beoordeeld.',
     tasks: [
       MissionTask(
         id: 'b_h1',
-        type: MissionType.multipleChoice,
+        type: MissionType.reflection,
         prompt:
-            'Wat was het strategische doel van Montgomery met Market Garden?',
-        options: [
-          'De Siegfriedlinie omzeilen, de Rijn oversteken en het Ruhrgebied '
-              'bereiken.',
-          'Amsterdam en Rotterdam bevrijden om de havens te gebruiken.',
-          'Berlijn innemen vóór de Sovjet-Unie dat kon doen.',
-          'Een Duitse tegenaanval in de Ardennen voorkomen.',
+            'Waarom is een historisch gebouw én aanvullende informatie '
+            'nodig om Market Garden te begrijpen?',
+        hints: [
+          'Denk aan het verschil tussen iets zien en weten wat er is gebeurd.',
         ],
-        correctIndices: {0},
-        wrongFeedback:
-            'Nog niet. Het doel lag over de grens, in het industriële hart '
-            'van Duitsland.',
         explanation:
-            'Juist. Zonder het Ruhrgebied kon Duitsland de oorlog nauwelijks '
-            'volhouden; de oorlog zou dan vóór Kerstmis voorbij kunnen zijn.',
-      ),
-      MissionTask(
-        id: 'b_h2',
-        type: MissionType.ordering,
-        prompt:
-            'XXX Corps moest over één weg naar het noorden. Zet de bruggen in '
-            'de volgorde waarin XXX Corps ze moest passeren (zuid → noord).',
-        // CONTROLEER: Grave (Maas) staat niet in de locatietekst.
-        items: [
-          'Eindhoven',
-          'Grave (Maas)',
-          'Nijmegen (Waal)',
-          'Arnhem (Rijn)',
-        ],
-        wrongFeedback:
-            'Nog niet. XXX Corps begon bij de Belgische grens en Arnhem was '
-            'het verste doel.',
-        explanation:
-            'Klopt. Elke brug moest heel blijven; één opgeblazen brug kon de '
-            'hele opmars stilleggen.',
-      ),
-      MissionTask(
-        id: 'b_h3',
-        type: MissionType.informationCombination,
-        prompt:
-            'Plan versus uitvoering. Welke factoren uit het dossier verklaren '
-            'dat de Britten de brug niet met voldoende troepen bereikten? '
-            'Kies alle juiste.',
-        infoCards: [
-          'Door een tekort aan vliegtuigen werd de divisie in meerdere dagen '
-              'aangevoerd.',
-          'De landingsterreinen lagen 8 tot 12 km van de brug; een deel van '
-              'de troepen bleef achter om ze te bewaken.',
-          // CONTROLEER: inlichtingen over Duitse pantsertroepen.
-          'Verzet en luchtfoto’s wezen op de 9e en 10e SS-Panzerdivisie '
-              '(Bittrich) bij Arnhem. De planners namen dat niet serieus.',
-          'Veel radio’s werkten slecht; Urquhart had lang geen contact met '
-              'zijn eenheden.',
-        ],
-        options: [
-          'Op dag 1 was maar een deel van de divisie beschikbaar voor de '
-              'aanval.',
-          'De troepen moesten ver lopen en de aanvalskracht werd verder '
-              'verkleind.',
-          'Er stonden sterkere Duitse eenheden klaar dan de planners '
-              'verwachtten.',
-          'De verkeersbrug was al vóór de landing door de Duitsers '
-              'opgeblazen.',
-        ],
-        correctIndices: {0, 1, 2},
-        wrongFeedback:
-            'Nog niet. Controleer elke optie aan het dossier: wat wordt '
-            'bevestigd en wat niet?',
-        hints: ['Eén optie wordt door geen enkel kaartje ondersteund.'],
-        explanation:
-            'Goed. Tijdverlies, afstand en een onderschatte tegenstander '
-            'versterkten elkaar. De slechte radio’s maakten bijsturen '
-            'vervolgens bijna onmogelijk.',
-      ),
-      MissionTask(
-        id: 'b_h4',
-        type: MissionType.matching,
-        prompt: 'Koppel elk begrip of elke persoon aan de juiste rol.',
-        pairs: [
-          MatchPair('Market', 'Luchtlandingsdivisies nemen de bruggen in'),
-          MatchPair('Garden', 'XXX Corps rukt over één weg naar het noorden'),
-          MatchPair(
-            'Urquhart',
-            'Commandant van de Britse 1e Luchtlandingsdivisie',
-          ),
-          MatchPair(
-            'Bittrich',
-            'Duitse generaal van de SS-pantsertroepen bij Arnhem',
-          ),
-        ],
-        wrongFeedback: 'Nog niet. Eén of meer koppelingen kloppen niet.',
-        explanation:
-            'Alles klopt. Market en Garden waren afhankelijk van elkaar: '
-            'zonder Garden konden de luchtlandingstroepen niet lang standhouden.',
-      ),
-      MissionTask(
-        id: 'b_h5',
-        type: MissionType.multipleChoice,
-        prompt: 'Welke functie had Villa Hartenstein tijdens de slag?',
-        options: [
-          'Hoofdkwartier van waaruit Urquhart de verdediging van Oosterbeek '
-              'aanstuurde.',
-          'Duits hoofdkwartier van generaal Bittrich.',
-          'Veldhospitaal van het Rode Kruis.',
-          'Opslagplaats voor afgeworpen voorraden.',
-        ],
-        correctIndices: {0},
-        wrongFeedback: 'Nog niet. Lees de korte beschrijving van deze plek.',
-        explanation:
-            'Juist. Vanuit Hartenstein leidde Urquhart de verdediging van de '
-            'perimeter.',
-      ),
-      MissionTask(
-        id: 'b_h6',
-        type: MissionType.multipleChoice,
-        prompt:
-            'Hartenstein is nu het Airborne Museum. Wat is het voordeel voor '
-            'historisch onderzoek dat het museum juist op deze plek zit?',
-        options: [
-          'Je kunt de bronnen in het museum koppelen aan de plek waar het '
-              'gebeurde.',
-          'Een museum op een historische plek is altijd objectief.',
-          'Je hoeft daarna geen andere bronnen meer te raadplegen.',
-          'Alleen ooggetuigen mogen er werken.',
-        ],
-        correctIndices: {0},
-        wrongFeedback: 'Nog niet. Is een museum ooit helemaal objectief?',
-        explanation:
-            'Juist. De plek zelf is een bron. Maar ook een museum maakt keuzes '
-            'in wat het laat zien.',
+            'Het gebouw maakt het verleden zichtbaar; bronnen en uitleg laten '
+            'zien wat de functie was en hoe die past binnen de operatie.\n\n'
+            'Een locatie is een aanknopingspunt voor historisch onderzoek. '
+            'Bronnen geven context.',
       ),
     ],
   ),
@@ -810,10 +663,11 @@ const Map<String, Mission> missionsB = {
           'C – vanuit het oosten',
           'D – vanuit het zuiden (de Rijn)',
         ],
-        correctIndices: {0},
+        correctIndices: {0, 1},
         wrongFeedback: 'Nog niet. Lees de tweede alinea van de uitleg.',
         explanation:
-            'Juist. De mortieren vuurden op aanvallen vanuit het noorden.',
+            'Juist. De mortieren vuurden op aanvallen vanuit het noorden en '
+            'het westen.',
       ),
       MissionTask(
         id: 'b_p4',

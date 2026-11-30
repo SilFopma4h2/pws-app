@@ -19,6 +19,7 @@ import '../../widgets/common/reveal_dialog.dart';
 import '../../widgets/common/sources_sheet.dart';
 import '../../widgets/map/status_style.dart';
 import '../../widgets/missions/clue_card.dart';
+import '../../widgets/missions/mission_context.dart';
 
 class LocationScreen extends ConsumerWidget {
   const LocationScreen({super.key, required this.locationId});
@@ -78,7 +79,6 @@ class LocationScreen extends ConsumerWidget {
             key: const ValueKey('unlocked'),
             loc: loc,
             status: status,
-            isFinal: locationId == route.endLocationId,
           ),
         },
       ),
@@ -161,7 +161,8 @@ class _PreviewState extends ConsumerState<_Preview> {
       _result = result;
     });
     if (result.success) {
-      await showReveal(
+      // Save first: the unlock must survive the app being killed mid-dialog.
+      final reveal = showReveal(
         context,
         label: 'Locatie ontdekt',
         title: widget.loc.title,
@@ -174,6 +175,7 @@ class _PreviewState extends ConsumerState<_Preview> {
         buttonText: 'Open het dossier',
       );
       ref.read(progressProvider.notifier).discoverLocation(widget.loc.id);
+      await reveal;
     }
   }
 
@@ -227,10 +229,7 @@ class _PreviewState extends ConsumerState<_Preview> {
 
     return PageBody(
       children: [
-        Hero(
-          tag: 'loc-${loc.id}',
-          child: LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
-        ),
+        LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
         const SizedBox(height: 16),
         const ArchiveLabel('Volgende bestemming'),
         const SizedBox(height: 8),
@@ -356,12 +355,10 @@ class _Unlocked extends ConsumerStatefulWidget {
     super.key,
     required this.loc,
     required this.status,
-    required this.isFinal,
   });
 
   final HistoricalLocation loc;
   final LocationStatus status;
-  final bool isFinal;
 
   @override
   ConsumerState<_Unlocked> createState() => _UnlockedState();
@@ -377,21 +374,19 @@ class _UnlockedState extends ConsumerState<_Unlocked> {
     final text = Theme.of(context).textTheme;
     final route = ref.watch(selectedRouteProvider)!;
     final locText = route.texts[loc.id]!;
-    final mission = widget.isFinal
-        ? route.finalMission
-        : route.missions[loc.id];
+    // Het fysieke eindpunt is een dossier; de eindmissie is digitaal.
+    final mission = route.missions[loc.id];
     final completed = widget.status == LocationStatus.completed;
     final clue = mission?.clueId == null ? null : clues[mission!.clueId];
 
     return PageBody(
       children: [
-        Hero(
-          tag: 'loc-${loc.id}',
-          child: LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
-        ),
+        LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
         const SizedBox(height: 16),
         Text(loc.title, style: text.headlineMedium),
         const SizedBox(height: 10),
+        if (mission != null && mission.designId != null)
+          MissionContext(mission: mission, showSources: false),
         Text(
           locText.shortDescription,
           style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
@@ -420,7 +415,11 @@ class _UnlockedState extends ConsumerState<_Unlocked> {
         ],
         Align(
           alignment: Alignment.centerLeft,
-          child: SourcesButton(sources: loc.sources),
+          child: SourcesButton(
+            sources: mission != null && mission.sources.isNotEmpty
+                ? mission.sources
+                : loc.sources,
+          ),
         ),
         const SizedBox(height: 16),
         if (mission != null)
@@ -432,10 +431,7 @@ class _UnlockedState extends ConsumerState<_Unlocked> {
               children: [
                 Row(
                   children: [
-                    ArchiveLabel(
-                      widget.isFinal ? 'Eindmissie' : 'Missie',
-                      color: AppColors.red,
-                    ),
+                    const ArchiveLabel('Missie', color: AppColors.red),
                     const Spacer(),
                     if (completed)
                       const Stamp('Voltooid', color: AppColors.green),
@@ -455,24 +451,12 @@ class _UnlockedState extends ConsumerState<_Unlocked> {
                   width: double.infinity,
                   child: completed
                       ? OutlinedButton(
-                          onPressed: () => context.push(
-                            widget.isFinal ? '/complete' : '/mission/${loc.id}',
-                          ),
-                          child: Text(
-                            widget.isFinal
-                                ? 'Bekijk het resultaat'
-                                : 'Missie opnieuw bekijken',
-                          ),
+                          onPressed: () => context.push('/mission/${loc.id}'),
+                          child: const Text('Missie opnieuw bekijken'),
                         )
                       : FilledButton(
-                          onPressed: () => context.push(
-                            widget.isFinal ? '/final' : '/mission/${loc.id}',
-                          ),
-                          child: Text(
-                            widget.isFinal
-                                ? 'Start eindmissie'
-                                : 'Start missie',
-                          ),
+                          onPressed: () => context.push('/mission/${loc.id}'),
+                          child: const Text('Start missie'),
                         ),
                 ),
               ],
@@ -482,7 +466,7 @@ class _UnlockedState extends ConsumerState<_Unlocked> {
           const SectionTitle('Gevonden aanwijzing'),
           ClueCard(clue: clue),
         ],
-        if (completed && !widget.isFinal) ...[
+        if (completed) ...[
           const SizedBox(height: 20),
           FilledButton.tonal(
             onPressed: () => context.go('/route'),

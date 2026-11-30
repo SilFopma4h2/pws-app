@@ -1,0 +1,648 @@
+diff --git a/lib/app/router.dart b/lib/app/router.dart
+index 47e640c..d22d9a3 100644
+--- a/lib/app/router.dart
++++ b/lib/app/router.dart
+@@ -31,10 +31,10 @@ const _needsRoute = [
+ ];
+ 
+ final routerProvider = Provider<GoRouter>((ref) {
+-  return GoRouter(
++  final router = GoRouter(
+     initialLocation: '/',
+     redirect: (context, state) {
+-      final hasRoute = ref.read(progressProvider).routeId != null;
++      final hasRoute = ref.read(selectedRouteProvider) != null;
+       final path = state.matchedLocation;
+       if (!hasRoute && _needsRoute.any(path.startsWith)) return '/routes';
+       return null;
+@@ -94,4 +94,6 @@ final routerProvider = Provider<GoRouter>((ref) {
+       GoRoute(path: '/developer', builder: (_, _) => const DeveloperScreen()),
+     ],
+   );
++  ref.onDispose(router.dispose);
++  return router;
+ });
+diff --git a/lib/config/app_config.dart b/lib/config/app_config.dart
+index c6fad9c..d633aee 100644
+--- a/lib/config/app_config.dart
++++ b/lib/config/app_config.dart
+@@ -1,3 +1,5 @@
++import 'package:flutter/foundation.dart';
++
+ /// Central switches for the prototype. Change values here, not in widgets.
+ class AppConfig {
+   AppConfig._();
+@@ -9,8 +11,8 @@ class AppConfig {
+ 
+   /// true = Developer Mode is direct zichtbaar in Instellingen.
+   /// false = alleen bereikbaar door 7x op het versienummer te tikken.
+-  /// Zet op false voordat leerlingen de app gebruiken.
+-  static const bool developerMode = true;
++  /// Alleen in debug-builds zichtbaar; een release-build verbergt het.
++  static const bool developerMode = !kReleaseMode;
+ 
+   static const bool enablePreQuiz = true;
+   static const bool enablePostQuiz = true;
+diff --git a/lib/data/location_texts.dart b/lib/data/location_texts.dart
+index 3b87880..c1ec454 100644
+--- a/lib/data/location_texts.dart
++++ b/lib/data/location_texts.dart
+@@ -304,7 +304,7 @@ const Map<String, LocationText> locationTextsB = {
+         'Sosabowski had al vóór de operatie kritiek op het plan. Na de slag '
+         'kreeg hij van Britse leiders deels de schuld van het mislukken en '
+         'werd hij uit zijn functie gezet. Pas veel later werd zijn rol '
+-        'eerlijker beoordeeld; in 2006 kreeg de Poolse brigade postuum de '
++        'eerlijker beoordeeld; in 2006 kreeg de Poolse brigade de '
+         'Militaire Willems-Orde. Het Drielse Veer ligt nu op fietsroutes '
+         'als de Liberation Route, die plekken uit de oorlog met elkaar '
+         'verbinden.',
+diff --git a/lib/data/missions.dart b/lib/data/missions.dart
+index e5ea3d4..b87bd30 100644
+--- a/lib/data/missions.dart
++++ b/lib/data/missions.dart
+@@ -190,7 +190,7 @@ const Map<String, Mission> missionsA = {
+         options: [
+           'Zodat we deze mensen niet vergeten.',
+           'Zodat ze een prijs kunnen winnen.',
+-          'Omdat de begraafplaats anders dicht gaat.',
++          'Omdat de begraafplaats anders dichtgaat.',
+         ],
+         correctIndices: {0},
+         wrongFeedback: 'Denk rustig na over wat herdenken betekent.',
+@@ -522,9 +522,9 @@ const Map<String, Mission> missionsA = {
+         type: MissionType.matching,
+         prompt: 'Koppel iedere persoon aan het juiste land.',
+         pairs: [
++          MatchPair('Jacob Groenewoud', 'Nederlandse kapitein'),
+           MatchPair('John Grayburn', 'Britse luitenant'),
+           MatchPair('Viktor Gräbner', 'Duitse kapitein'),
+-          MatchPair('Jacob Groenewoud', 'Nederlandse kapitein'),
+         ],
+         wrongFeedback: 'Nog niet. Lees de tweede alinea van de uitleg.',
+         hints: ['Groenewoud klinkt als een Nederlandse naam.'],
+@@ -622,7 +622,7 @@ const Map<String, Mission> missionsB = {
+             'de volgorde waarin XXX Corps ze moest passeren (zuid → noord).',
+         // CONTROLEER: Grave (Maas) staat niet in de locatietekst.
+         items: [
+-          'Eindhoven',
++          'Son (Wilhelminakanaal)',
+           'Grave (Maas)',
+           'Nijmegen (Waal)',
+           'Arnhem (Rijn)',
+@@ -810,10 +810,11 @@ const Map<String, Mission> missionsB = {
+           'C – vanuit het oosten',
+           'D – vanuit het zuiden (de Rijn)',
+         ],
+-        correctIndices: {0},
++        correctIndices: {0, 1},
+         wrongFeedback: 'Nog niet. Lees de tweede alinea van de uitleg.',
+         explanation:
+-            'Juist. De mortieren vuurden op aanvallen vanuit het noorden.',
++            'Juist. De mortieren vuurden op aanvallen vanuit het noorden en '
++            'het westen.',
+       ),
+       MissionTask(
+         id: 'b_p4',
+diff --git a/lib/data/photo_credits.dart b/lib/data/photo_credits.dart
+index bbc2a93..30c1224 100644
+--- a/lib/data/photo_credits.dart
++++ b/lib/data/photo_credits.dart
+@@ -23,36 +23,31 @@ const List<PhotoCredit> photoCredits = [
+     subject: 'Airborne Museum Hartenstein',
+     author: 'Paul Hermans',
+     license: 'CC BY-SA 4.0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Airborne_Museum_Hartenstein_Oosterbeek_23-04-2019.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Airborne_Museum_Hartenstein_Oosterbeek_23-04-2019.jpg',
+   ),
+   PhotoCredit(
+     subject: 'Arnhem Oosterbeek War Cemetery',
+     author: 'Pior',
+     license: 'Publiek domein',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Arnhem_Oosterbeek_War_Cemetery.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Arnhem_Oosterbeek_War_Cemetery.jpg',
+   ),
+   PhotoCredit(
+     subject: 'De Oude Kerk, Oosterbeek',
+     author: 'Michielverbeek',
+     license: 'CC BY-SA 4.0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Oosterbeek,_de_Oude_Kerk_RM32432_IMG_4215_2020-04-08_09.09.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Oosterbeek,_de_Oude_Kerk_RM32432_IMG_4215_2020-04-08_09.09.jpg',
+   ),
+   PhotoCredit(
+     subject: 'Beukenlaan in Oosterbeek (Mortierput)',
+     author: 'Henk Monster',
+     license: 'CC BY 3.0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Nice_Beech_lane_at_Oosterbeek_at_12_October_2015_-_panoramio.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Nice_Beech_lane_at_Oosterbeek_at_12_October_2015_-_panoramio.jpg',
+   ),
+   PhotoCredit(
+     subject: 'Mortier bij Arnhem, 20 september 1944',
+     author: 'No 5 Army Film & Photographic Unit / Nationaal Archief',
+     license: 'CC0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:3_Inch_Mortars,_20-9-1944,_Battle_of_Arnhem,_Bestanddeelnr_24023_061.tif',
++    url: 'https://commons.wikimedia.org/wiki/File:3_Inch_Mortars,_20-9-1944,_Battle_of_Arnhem,_Bestanddeelnr_24023_061.tif',
+   ),
+   PhotoCredit(
+     subject: 'Hotel Dreyeroord',
+@@ -64,21 +59,18 @@ const List<PhotoCredit> photoCredits = [
+     subject: 'Engineers-monument, Driel',
+     author: 'Bj.schoenmakers',
+     license: 'CC0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Engineers_monument,_Driel,_the_Netherlands.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Engineers_monument,_Driel,_the_Netherlands.jpg',
+   ),
+   PhotoCredit(
+     subject: 'Airborne-monument bij de John Frostbrug',
+     author: 'Michielverbeek',
+     license: 'CC BY-SA 4.0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Arnhem_centrum,_Airbornemonument_Jacob_Groenewoudplantsoen_met_John_Frostbrug_op_achtergrond_foto3_2015-06-30_18.12.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Arnhem_centrum,_Airbornemonument_Jacob_Groenewoudplantsoen_met_John_Frostbrug_op_achtergrond_foto3_2015-06-30_18.12.jpg',
+   ),
+   PhotoCredit(
+     subject: 'De John Frostbrug',
+     author: 'Michielverbeek',
+     license: 'CC BY-SA 4.0',
+-    url:
+-        'https://commons.wikimedia.org/wiki/File:Arnhem,_de_John_Frostbrug_foto3_2015-12-30_10.10.jpg',
++    url: 'https://commons.wikimedia.org/wiki/File:Arnhem,_de_John_Frostbrug_foto3_2015-12-30_10.10.jpg',
+   ),
+ ];
+diff --git a/lib/data/routes.dart b/lib/data/routes.dart
+index 2bad9fd..5483393 100644
+--- a/lib/data/routes.dart
++++ b/lib/data/routes.dart
+@@ -52,11 +52,12 @@ const List<RouteModel> routes = [
+       'dreyeroord',
+       'cemetery',
+       'oude_kerk',
++      'drielse_veer',
+       'airborne_bridge',
+       'john_frostbrug',
+     ],
+-    estimatedDistance: 'ca. 12 km',
+-    estimatedDuration: 'ca. 4 uur',
++    estimatedDistance: 'ca. 15 km',
++    estimatedDuration: 'ca. 4,5 uur',
+     difficulty: 'Middelbare school',
+     texts: locationTextsB,
+     missions: missionsB,
+diff --git a/lib/models/mission_model.dart b/lib/models/mission_model.dart
+index b5af1ae..dd3be20 100644
+--- a/lib/models/mission_model.dart
++++ b/lib/models/mission_model.dart
+@@ -105,9 +105,12 @@ class MissionTask {
+       case MissionType.textInput:
+         final given = normalize(answer as String);
+         return acceptedAnswers.any((a) => normalize(a) == given);
++      case MissionType.mapQuestion:
++        // Single pick; any of the correct points counts.
++        final picked = answer as Set<int>;
++        return picked.length == 1 && correctIndices.contains(picked.first);
+       case MissionType.multipleChoice:
+       case MissionType.trueFalse:
+-      case MissionType.mapQuestion:
+       case MissionType.imageObservation:
+       case MissionType.informationCombination:
+         final chosen = answer as Set<int>;
+@@ -130,6 +133,12 @@ class MissionTask {
+       'ö': 'o',
+       'ú': 'u',
+       'ü': 'u',
++      'â': 'a',
++      'ê': 'e',
++      'î': 'i',
++      'ô': 'o',
++      'û': 'u',
++      'ĳ': 'ij',
+     };
+     var out = s.trim().toLowerCase();
+     accents.forEach((k, v) => out = out.replaceAll(k, v));
+diff --git a/lib/providers/providers.dart b/lib/providers/providers.dart
+index 66e49be..1d48666 100644
+--- a/lib/providers/providers.dart
++++ b/lib/providers/providers.dart
+@@ -29,7 +29,19 @@ class ProgressNotifier extends Notifier<ProgressState> {
+ 
+   void acceptSafety() => _set(state.copyWith(safetyAccepted: true));
+   void setMode(PlayMode mode) => _set(state.copyWith(mode: mode));
+-  void selectRoute(String routeId) => _set(state.copyWith(routeId: routeId));
++
++  /// A different route starts from scratch: routes share location ids.
++  void selectRoute(String routeId) => _set(
++    routeId == state.routeId
++        ? state
++        : ProgressState(
++            routeId: routeId,
++            mode: state.mode,
++            safetyAccepted: state.safetyAccepted,
++            reduceMotion: state.reduceMotion,
++            devModeUnlocked: state.devModeUnlocked,
++          ),
++  );
+   void setReduceMotion(bool v) => _set(state.copyWith(reduceMotion: v));
+   void unlockDevMode() => _set(state.copyWith(devModeUnlocked: true));
+ 
+@@ -66,11 +78,16 @@ class ProgressNotifier extends Notifier<ProgressState> {
+   void setFinalMissionCompleted(bool v) =>
+       _set(state.copyWith(finalMissionCompleted: v));
+ 
+-  void saveQuiz(QuizResult result) => _set(
+-    result.quizId == 'pre'
+-        ? state.copyWith(preQuiz: result)
+-        : state.copyWith(postQuiz: result),
+-  );
++  /// The first result counts; retakes must not overwrite research data.
++  void saveQuiz(QuizResult result) {
++    final isPre = result.quizId == 'pre';
++    if ((isPre ? state.preQuiz : state.postQuiz) != null) return;
++    _set(
++      isPre
++          ? state.copyWith(preQuiz: result)
++          : state.copyWith(postQuiz: result),
++    );
++  }
+ 
+   void clearQuiz(String quizId) => _set(
+     quizId == 'pre'
+@@ -83,7 +100,9 @@ class ProgressNotifier extends Notifier<ProgressState> {
+ 
+   Future<void> reset() async {
+     await ref.read(storageProvider).clear();
+-    state = const ProgressState();
++    ref.read(simulatedPositionProvider.notifier).set(null);
++    ref.read(lastFixProvider.notifier).set(null);
++    state = ProgressState(reduceMotion: state.reduceMotion);
+   }
+ }
+ 
+diff --git a/lib/screens/developer/developer_screen.dart b/lib/screens/developer/developer_screen.dart
+index 39789a8..0d3fd46 100644
+--- a/lib/screens/developer/developer_screen.dart
++++ b/lib/screens/developer/developer_screen.dart
+@@ -328,8 +328,6 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
+             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+             onPressed: () async {
+               await _n.reset();
+-              ref.read(simulatedPositionProvider.notifier).set(null);
+-              ref.read(lastFixProvider.notifier).set(null);
+               if (context.mounted) context.go('/');
+             },
+             icon: const Icon(Icons.delete_forever),
+diff --git a/lib/screens/final_mission/completion_screen.dart b/lib/screens/final_mission/completion_screen.dart
+index ca837aa..5851f12 100644
+--- a/lib/screens/final_mission/completion_screen.dart
++++ b/lib/screens/final_mission/completion_screen.dart
+@@ -138,15 +138,11 @@ class CompletionScreen extends ConsumerWidget {
+             ],
+           ),
+           const SizedBox(height: 28),
+-          if (AppConfig.enablePostQuiz)
++          if (AppConfig.enablePostQuiz && p.postQuiz == null)
+             FilledButton.icon(
+               onPressed: () => context.push('/quiz/post'),
+               icon: const Icon(Icons.quiz_outlined),
+-              label: Text(
+-                p.postQuiz == null
+-                    ? 'Doe de korte eindquiz'
+-                    : 'Eindquiz opnieuw doen',
+-              ),
++              label: const Text('Doe de korte eindquiz'),
+             ),
+           const SizedBox(height: 10),
+           OutlinedButton(
+diff --git a/lib/screens/location/location_screen.dart b/lib/screens/location/location_screen.dart
+index 74623c4..4b8a656 100644
+--- a/lib/screens/location/location_screen.dart
++++ b/lib/screens/location/location_screen.dart
+@@ -161,7 +161,8 @@ class _PreviewState extends ConsumerState<_Preview> {
+       _result = result;
+     });
+     if (result.success) {
+-      await showReveal(
++      // Save first: the unlock must survive the app being killed mid-dialog.
++      final reveal = showReveal(
+         context,
+         label: 'Locatie ontdekt',
+         title: widget.loc.title,
+@@ -174,6 +175,7 @@ class _PreviewState extends ConsumerState<_Preview> {
+         buttonText: 'Open het dossier',
+       );
+       ref.read(progressProvider.notifier).discoverLocation(widget.loc.id);
++      await reveal;
+     }
+   }
+ 
+@@ -227,10 +229,7 @@ class _PreviewState extends ConsumerState<_Preview> {
+ 
+     return PageBody(
+       children: [
+-        Hero(
+-          tag: 'loc-${loc.id}',
+-          child: LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
+-        ),
++        LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
+         const SizedBox(height: 16),
+         const ArchiveLabel('Volgende bestemming'),
+         const SizedBox(height: 8),
+@@ -385,10 +384,7 @@ class _UnlockedState extends ConsumerState<_Unlocked> {
+ 
+     return PageBody(
+       children: [
+-        Hero(
+-          tag: 'loc-${loc.id}',
+-          child: LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
+-        ),
++        LocationImage(asset: loc.imageAsset, label: loc.imageCaption),
+         const SizedBox(height: 16),
+         Text(loc.title, style: text.headlineMedium),
+         const SizedBox(height: 10),
+diff --git a/lib/screens/map/map_screen.dart b/lib/screens/map/map_screen.dart
+index dbcd8c2..8fd482b 100644
+--- a/lib/screens/map/map_screen.dart
++++ b/lib/screens/map/map_screen.dart
+@@ -28,6 +28,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
+   bool _locating = false;
+   bool _legendOpen = false;
+ 
++  @override
++  void dispose() {
++    _map.dispose();
++    super.dispose();
++  }
++
+   void _onTileError() {
+     if (_tilesFailed) return;
+     WidgetsBinding.instance.addPostFrameCallback((_) {
+@@ -232,8 +238,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
+     showModalBottomSheet<void>(
+       context: context,
+       showDragHandle: true,
++      isScrollControlled: true,
+       builder: (sheetContext) => SafeArea(
+-        child: Padding(
++        child: SingleChildScrollView(
+           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+           child: Column(
+             mainAxisSize: MainAxisSize.min,
+@@ -245,11 +252,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
+                 children: [
+                   Icon(status.icon, size: 18, color: status.color),
+                   const SizedBox(width: 6),
+-                  Text('${status.label} · ${loc.place}'),
+-                  if (fix != null)
+-                    Text(
+-                      ' · ${_formatDistance(GpsService.distanceTo(fix, loc))}',
++                  Expanded(
++                    child: Text(
++                      '${status.label} · ${loc.place}'
++                      '${fix != null ? ' · ${_formatDistance(GpsService.distanceTo(fix, loc))}' : ''}',
+                     ),
++                  ),
+                 ],
+               ),
+               const SizedBox(height: 10),
+diff --git a/lib/screens/route_selection/route_selection_screen.dart b/lib/screens/route_selection/route_selection_screen.dart
+index 0a7ad2a..72cbe58 100644
+--- a/lib/screens/route_selection/route_selection_screen.dart
++++ b/lib/screens/route_selection/route_selection_screen.dart
+@@ -33,7 +33,34 @@ class RouteSelectionScreen extends ConsumerWidget {
+               child: _RouteCard(
+                 route: r,
+                 selected: r.id == selected,
+-                onChoose: () {
++                onChoose: () async {
++                  final p = ref.read(progressProvider);
++                  final hasProgress =
++                      p.routeId != r.id &&
++                      (p.discoveredLocationIds.isNotEmpty ||
++                          p.completedMissionIds.isNotEmpty);
++                  if (hasProgress) {
++                    final ok = await showDialog<bool>(
++                      context: context,
++                      builder: (ctx) => AlertDialog(
++                        title: const Text('Route wisselen?'),
++                        content: const Text(
++                          'De voortgang van de huidige route wordt gewist.',
++                        ),
++                        actions: [
++                          TextButton(
++                            onPressed: () => Navigator.pop(ctx, false),
++                            child: const Text('Annuleer'),
++                          ),
++                          FilledButton(
++                            onPressed: () => Navigator.pop(ctx, true),
++                            child: const Text('Wissel'),
++                          ),
++                        ],
++                      ),
++                    );
++                    if (ok != true || !context.mounted) return;
++                  }
+                   ref.read(progressProvider.notifier).selectRoute(r.id);
+                   final preDone = ref.read(progressProvider).preQuiz != null;
+                   context.go(
+diff --git a/lib/screens/settings/settings_screen.dart b/lib/screens/settings/settings_screen.dart
+index 0f5294c..345dd06 100644
+--- a/lib/screens/settings/settings_screen.dart
++++ b/lib/screens/settings/settings_screen.dart
+@@ -87,7 +87,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+                 label: Text('Samen'),
+               ),
+             ],
+-            selected: {p.mode ?? PlayMode.group},
++            selected: {p.mode ?? PlayMode.solo},
+             onSelectionChanged: (s) =>
+                 ref.read(progressProvider.notifier).setMode(s.first),
+           ),
+diff --git a/lib/screens/start/start_screen.dart b/lib/screens/start/start_screen.dart
+index 2396334..80a9431 100644
+--- a/lib/screens/start/start_screen.dart
++++ b/lib/screens/start/start_screen.dart
+@@ -112,8 +112,14 @@ class StartScreen extends ConsumerWidget {
+                           backgroundColor: AppColors.paper,
+                           foregroundColor: AppColors.green,
+                         ),
+-                        onPressed: () =>
+-                            context.go(resume ? '/route' : '/safety'),
++                        onPressed: () => context.go(
++                          !resume
++                              ? '/safety'
++                              : AppConfig.enablePreQuiz &&
++                                    progress.preQuiz == null
++                              ? '/quiz/pre'
++                              : '/route',
++                        ),
+                         icon: const Icon(Icons.arrow_forward),
+                         label: Text(
+                           resume ? 'Verder met de missie' : 'Start de missie',
+diff --git a/lib/services/gps_service.dart b/lib/services/gps_service.dart
+index 05d96fe..103d17e 100644
+--- a/lib/services/gps_service.dart
++++ b/lib/services/gps_service.dart
+@@ -14,6 +14,9 @@ enum GpsOutcome {
+   unavailable,
+   timeout,
+   poorAccuracy,
++
++  /// User allowed only approximate location (iOS "Precise: off", Android).
++  reducedAccuracy,
+ }
+ 
+ class GpsCheckResult {
+@@ -101,6 +104,10 @@ class GpsService {
+           permission == LocationPermission.unableToDetermine) {
+         return (null, GpsOutcome.permissionDenied);
+       }
++      if (await Geolocator.getLocationAccuracy() ==
++          LocationAccuracyStatus.reduced) {
++        return (null, GpsOutcome.reducedAccuracy);
++      }
+       final pos = await Geolocator.getCurrentPosition(
+         locationSettings: const LocationSettings(
+           accuracy: LocationAccuracy.high,
+@@ -167,6 +174,10 @@ class GpsService {
+       case GpsOutcome.timeout:
+         return 'Het bepalen van $je locatie duurt te lang. Ga eventueel even '
+             'op een open plek staan en probeer het opnieuw.';
++      case GpsOutcome.reducedAccuracy:
++        return 'De app mag alleen $je ongeveer-locatie gebruiken. Zet '
++            '"nauwkeurige locatie" aan in de instellingen van $je telefoon '
++            'en probeer het opnieuw.';
+       case GpsOutcome.poorAccuracy:
+         return 'We kunnen $je locatie nog niet nauwkeurig genoeg bepalen. '
+             'Controleer of locatievoorzieningen aanstaan en probeer het '
+diff --git a/lib/widgets/missions/mission_runner.dart b/lib/widgets/missions/mission_runner.dart
+index 3651f05..c0384ec 100644
+--- a/lib/widgets/missions/mission_runner.dart
++++ b/lib/widgets/missions/mission_runner.dart
+@@ -38,6 +38,7 @@ class _MissionRunnerState extends ConsumerState<MissionRunner> {
+   bool get _respectful => widget.mission.tone == MissionTone.respectful;
+ 
+   void _onSubmit(Object answer) {
++    if (_feedback == _Feedback.correct) return;
+     final ok = widget.mission.tasks[_index].isCorrect(answer);
+     setState(() => _feedback = ok ? _Feedback.correct : _Feedback.wrong);
+   }
+diff --git a/test/logic_test.dart b/test/logic_test.dart
+index 658b925..bf69f03 100644
+--- a/test/logic_test.dart
++++ b/test/logic_test.dart
+@@ -1,3 +1,4 @@
++import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:market_garden/config/app_config.dart';
+ import 'package:market_garden/data/clues.dart';
+@@ -7,6 +8,7 @@ import 'package:market_garden/data/routes.dart';
+ import 'package:market_garden/models/mission_model.dart';
+ import 'package:market_garden/models/progress_model.dart';
+ import 'package:market_garden/models/quiz_model.dart';
++import 'package:market_garden/providers/providers.dart';
+ import 'package:market_garden/services/gps_service.dart';
+ import 'package:market_garden/services/storage_service.dart';
+ import 'package:shared_preferences/shared_preferences.dart';
+@@ -144,6 +146,45 @@ void main() {
+     });
+   });
+ 
++  group('Progress notifier', () {
++    Future<ProviderContainer> container() async {
++      SharedPreferences.setMockInitialValues({});
++      final s = StorageService(await SharedPreferences.getInstance());
++      return ProviderContainer(
++        overrides: [storageProvider.overrideWithValue(s)],
++      );
++    }
++
++    test('switching route starts fresh but keeps settings', () async {
++      final c = await container();
++      final n = c.read(progressProvider.notifier);
++      n.setMode(PlayMode.group);
++      n.selectRoute('route_a');
++      n.completeMission('hartenstein', 'clue_distance');
++      n.selectRoute('route_a');
++      expect(c.read(progressProvider).completedMissionIds, isNotEmpty);
++      n.selectRoute('route_b');
++      final p = c.read(progressProvider);
++      expect(p.routeId, 'route_b');
++      expect(p.completedMissionIds, isEmpty);
++      expect(p.clueIds, isEmpty);
++      expect(p.mode, PlayMode.group);
++    });
++
++    test('first quiz result is kept', () async {
++      final c = await container();
++      final n = c.read(progressProvider.notifier);
++      QuizResult r(int a) => QuizResult(
++        quizId: 'post',
++        answers: {'q': a},
++        completedAt: DateTime(2026, 9, 17),
++      );
++      n.saveQuiz(r(1));
++      n.saveQuiz(r(2));
++      expect(c.read(progressProvider).postQuiz!.answers['q'], 1);
++    });
++  });
++
+   group('Answer checking', () {
+     test('ordering', () {
+       const t = MissionTask(
+@@ -177,6 +218,19 @@ void main() {
+       expect(t.isCorrect('Maas'), isFalse);
+     });
+ 
++    test('map question accepts any one correct point', () {
++      const t = MissionTask(
++        id: 'mq',
++        type: MissionType.mapQuestion,
++        prompt: '',
++        options: ['A', 'B', 'C'],
++        correctIndices: {0, 1},
++      );
++      expect(t.isCorrect({0}), isTrue);
++      expect(t.isCorrect({1}), isTrue);
++      expect(t.isCorrect({2}), isFalse);
++    });
++
+     test('multi select needs exactly the right set', () {
+       final t = missionsA['hartenstein']!.tasks.firstWhere(
+         (t) => t.type == MissionType.informationCombination,
+@@ -201,6 +255,32 @@ void main() {
+       }
+     });
+ 
++    test('every mission of a route is reachable on that route', () {
++      for (final r in routes) {
++        for (final id in r.missions.keys) {
++          expect(r.locationIds, contains(id), reason: '${r.id}: $id');
++        }
++      }
++    });
++
++    test('matching answers are not already in sorted order', () {
++      for (final r in routes) {
++        for (final m in [...r.missions.values, r.finalMission]) {
++          for (final t in m.tasks.where(
++            (t) => t.type == MissionType.matching,
++          )) {
++            final sorted = List.generate(t.pairs.length, (i) => i)
++              ..sort((a, b) => t.pairs[a].right.compareTo(t.pairs[b].right));
++            expect(
++              sorted,
++              isNot(List.generate(t.pairs.length, (i) => i)),
++              reason: '${m.id}/${t.id}',
++            );
++          }
++        }
++      }
++    });
++
+     test('all eight locations exist', () {
+       expect(locations.length, greaterThanOrEqualTo(8));
+     });

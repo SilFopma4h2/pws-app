@@ -23,11 +23,11 @@ class FinalMissionScreen extends ConsumerWidget {
     final p = ref.watch(progressProvider);
     if (route == null) return const SizedBox.shrink();
 
-    final status = p.statusOf(route.endLocationId, route);
-    if (status == LocationStatus.locked || status == LocationStatus.available) {
-      final missing = route.missionLocationIds
-          .where((id) => !p.completedMissionIds.contains(id))
-          .map((id) => locations[id]?.title ?? id)
+    // Eén toegangsregel: de verplichte missies, geen GPS bij het eindpunt.
+    if (!p.finalMissionAvailable(route)) {
+      final missing = p
+          .missingForFinal(route)
+          .map((id) => locations[id]?.title ?? route.missionById(id)?.title ?? id)
           .toList();
       return Scaffold(
         appBar: AppBar(
@@ -47,7 +47,7 @@ class FinalMissionScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               missing.isEmpty
-                  ? 'Ontgrendel eerst de locatie van de eindmissie met de GPS-controle.'
+                  ? 'De eindmissie is niet goed ingesteld: er zijn geen verplichte missies.'
                   : 'Nog te voltooien: ${missing.join(', ')}.',
               textAlign: TextAlign.center,
             ),
@@ -74,7 +74,7 @@ class FinalMissionScreen extends ConsumerWidget {
         ],
       ),
       body: MissionRunner(
-        mission: route.finalMission,
+        mission: route.finalMissionFor(p.doneMissionIds(route)),
         onFinished: () async {
           ref.read(progressProvider.notifier).completeFinalMission();
           if (context.mounted) context.pushReplacement('/complete');

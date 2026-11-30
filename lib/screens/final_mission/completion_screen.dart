@@ -50,9 +50,8 @@ class CompletionScreen extends ConsumerWidget {
         if (clues[id] != null) clues[id]!,
     ];
     final insights = [
-      for (final id in route.missionLocationIds)
-        if (p.completedMissionIds.contains(id) && route.missions[id] != null)
-          route.missions[id]!.keyInsight,
+      for (final id in route.allMissionIds)
+        if (p.isMissionDone(id, route)) route.missionById(id)!.keyInsight,
     ];
 
     return Scaffold(
@@ -95,8 +94,15 @@ class CompletionScreen extends ConsumerWidget {
             ],
           ),
           const SectionTitle('Samenvatting'),
-          DossierCard(child: Text(route.finalMission.keyInsight)),
-          const SectionTitle('Wat jullie hebben geleerd'),
+          DossierCard(
+            child: Text(route.finalMissionFor(p.doneMissionIds(route)).keyInsight),
+          ),
+          const SectionTitle('Onderwerpen uit afgeronde missies'),
+          const Text(
+            'Een afgeronde missie registreert voortgang, geen aangetoonde '
+            'beheersing van een leerdoel.',
+          ),
+          const SizedBox(height: 10),
           for (final i in insights)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -105,7 +111,11 @@ class CompletionScreen extends ConsumerWidget {
                 children: [
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: Icon(Icons.check, size: 18, color: AppColors.olive),
+                    child: Icon(
+                      Icons.article_outlined,
+                      size: 18,
+                      color: AppColors.olive,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(i)),
@@ -138,15 +148,11 @@ class CompletionScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 28),
-          if (AppConfig.enablePostQuiz)
+          if (AppConfig.enablePostQuiz && p.postQuiz == null)
             FilledButton.icon(
               onPressed: () => context.push('/quiz/post'),
               icon: const Icon(Icons.quiz_outlined),
-              label: Text(
-                p.postQuiz == null
-                    ? 'Doe de korte eindquiz'
-                    : 'Eindquiz opnieuw doen',
-              ),
+              label: const Text('Doe de korte eindquiz'),
             ),
           const SizedBox(height: 10),
           OutlinedButton(

@@ -22,13 +22,14 @@ class RouteOverviewScreen extends ConsumerWidget {
     if (route == null) return const _NoRoute();
 
     final text = Theme.of(context).textTheme;
-    final missionIds = route.missionLocationIds;
-    final done = missionIds.where(p.completedMissionIds.contains).length;
-    final steps = route.locationIds.length;
-    final stepsDone = done + (p.finalMissionCompleted ? 1 : 0);
+    // Voortgang telt missies plus eindmissie, geen fysieke bezoeken.
+    final steps = route.requiredIdsForFinal.length + 1;
+    final stepsDone =
+        steps - 1 - p.missingForFinal(route).length +
+        (p.finalMissionCompleted ? 1 : 0);
     final currentId = p.currentLocationId(route);
     final current = currentId == null ? null : locations[currentId];
-    final isFinalNext = currentId == route.endLocationId;
+    final finalOpen = p.finalMissionAvailable(route) && !p.finalMissionCompleted;
 
     return Scaffold(
       appBar: AppBar(
@@ -44,7 +45,7 @@ class RouteOverviewScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$stepsDone van $steps locaties afgerond',
+                  '$stepsDone van $steps missies afgerond',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -68,6 +69,29 @@ class RouteOverviewScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
+          if (route.intro != null) ...[
+            DossierCard(
+              onTap: () => _showIntro(context, route.intro!),
+              child: const Row(
+                children: [
+                  Icon(Icons.auto_stories_outlined, color: AppColors.green),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ArchiveLabel('Introductie'),
+                        SizedBox(height: 4),
+                        Text('Lees eerst waar dit verhaal over gaat.'),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
 
           if (p.finalMissionCompleted)
             DossierCard(
@@ -90,6 +114,40 @@ class RouteOverviewScreen extends ConsumerWidget {
                 ],
               ),
             )
+          else if (finalOpen)
+            DossierCard(
+              accent: AppColors.red,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ArchiveLabel(
+                    'Eindmissie beschikbaar',
+                    color: AppColors.red,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    byMode(
+                      p,
+                      'Je hebt alle missies afgerond. De eindmissie kun je '
+                          'op een rustige plek doen; je hoeft niet naar een '
+                          'laatste locatie.',
+                      'Jullie hebben alle missies afgerond. De eindmissie '
+                          'kunnen jullie op een rustige plek doen; je hoeft '
+                          'niet naar een laatste locatie.',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: () => context.push('/final'),
+                      child: const Text('Start eindmissie'),
+                    ),
+                  ),
+                ],
+              ),
+            )
           else if (current != null)
             DossierCard(
               accent: AppColors.red,
@@ -98,13 +156,7 @@ class RouteOverviewScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ArchiveLabel(
-                    isFinalNext
-                        ? 'Eindmissie beschikbaar'
-                        : byMode(
-                            p,
-                            'Je volgende missie',
-                            'Jullie volgende missie',
-                          ),
+                    byMode(p, 'Je volgende missie', 'Jullie volgende missie'),
                     color: AppColors.red,
                   ),
                   const SizedBox(height: 10),
@@ -115,20 +167,6 @@ class RouteOverviewScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(route.texts[current.id]!.teaser),
-                  if (p.allMissionsDone(route) && !p.finalMissionCompleted) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      byMode(
-                        p,
-                        'Je route is bijna klaar!',
-                        'Jullie route is bijna klaar!',
-                      ),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.green,
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 14),
                   Row(
                     children: [
@@ -161,13 +199,74 @@ class RouteOverviewScreen extends ConsumerWidget {
               number: i + 1,
               locationId: route.locationIds[i],
               status: p.statusOf(route.locationIds[i], route),
-              isFinal: route.locationIds[i] == route.endLocationId,
               isLast: i == route.locationIds.length - 1,
             ),
+          if (route.digitalMissions.isNotEmpty) ...[
+            const SectionTitle('Digitaal dossier'),
+            for (final e in route.digitalMissions.entries)
+              DossierCard(
+                accent: p.isMissionDone(e.key, route)
+                    ? AppColors.green
+                    : AppColors.olive,
+                onTap: () => context.push('/mission/${e.key}'),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.value.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            p.isMissionDone(e.key, route)
+                                ? 'Afgerond · geen fysieke stop'
+                                : 'Altijd beschikbaar · geen fysieke stop',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.muted),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
   }
+}
+
+void _showIntro(BuildContext context, String intro) {
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (_) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      builder: (_, controller) => ListView(
+        controller: controller,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        children: [
+          Text(
+            'Introductie',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          Text(intro, style: Theme.of(context).textTheme.bodyLarge),
+        ],
+      ),
+    ),
+  );
 }
 
 class _LocationRow extends StatelessWidget {
@@ -175,14 +274,12 @@ class _LocationRow extends StatelessWidget {
     required this.number,
     required this.locationId,
     required this.status,
-    required this.isFinal,
     required this.isLast,
   });
 
   final int number;
   final String locationId;
   final LocationStatus status;
-  final bool isFinal;
   final bool isLast;
 
   @override
@@ -249,8 +346,7 @@ class _LocationRow extends StatelessWidget {
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  '${status.label} · ${loc.place}'
-                                  '${isFinal ? ' · Eindmissie' : ''}',
+                                  '${status.label} · ${loc.place}',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     color: AppColors.muted,

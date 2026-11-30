@@ -32,7 +32,8 @@ class MissionBookScreen extends ConsumerWidget {
               p.completedMissionIds.contains(id),
         )
         .length;
-    final completed = missionIds.where(p.completedMissionIds.contains).length;
+    final allMissions = route.allMissionIds;
+    final completed = p.doneMissionIds(route).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +65,7 @@ class MissionBookScreen extends ConsumerWidget {
                       'locaties ontdekt',
                     ),
                     _Count(
-                      '$completed/${missionIds.length}',
+                      '$completed/${allMissions.length}',
                       'missies voltooid',
                     ),
                     _Count('${p.clueIds.length}', 'aanwijzingen'),

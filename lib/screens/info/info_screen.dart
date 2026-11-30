@@ -51,7 +51,10 @@ class InfoScreen extends StatelessWidget {
               Icons.menu_book_outlined,
               'Missieboek: aanwijzingen en ontdekkingen.',
             ),
-            (Icons.flag_outlined, 'Eindmissie: bij de brug komt alles samen.'),
+            (
+              Icons.flag_outlined,
+              'Eindmissie: na de missies komt alles samen, op een rustige plek.',
+            ),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

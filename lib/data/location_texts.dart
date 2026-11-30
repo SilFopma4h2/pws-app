@@ -3,7 +3,7 @@
 // `locationTextsA`, route B (middelbare school) gebruikt `locationTextsB`.
 // De sleutel is de locatie-id uit lib/data/locations.dart.
 
-import '../models/location_model.dart';
+import '../models/location_text_model.dart';
 
 // ── ROUTE A: BASISSCHOOL (GROEP 7-8) ─────────────────────────────────────
 // Korte zinnen. Moeilijke woorden worden uitgelegd.
@@ -11,25 +11,14 @@ import '../models/location_model.dart';
 const Map<String, LocationText> locationTextsA = {
   'hartenstein': LocationText(
     teaser:
-        'Een groot wit huis in Oosterbeek. In 1944 gebeurde hier iets '
-        'heel belangrijks. Wat dan?',
+        'Hartenstein was een hoofdkwartier en is nu een museum. Wat kan '
+        'deze plek over vroeger vertellen?',
     shortDescription:
-        'In de oorlog was dit huis het hoofdkwartier van de Britse soldaten. '
-        'Een hoofdkwartier is de plek waar de leiders de plannen maken.',
+        'Hartenstein was tijdens de Slag om Arnhem een Brits hoofdkwartier.',
     historyText:
-        'In 1944 was Nederland al vier jaar bezet door Duitsland. Bezet betekent: de '
-        'Duitsers waren de baas. Soldaten '
-        'uit Engeland, Amerika en andere landen wilden Nederland bevrijden. '
-        'Zij heten de geallieerden.\n\n'
-        'Ze bedachten een groot plan: Operatie Market Garden. Ze wilden een '
-        'paar bruggen veroveren. De laatste en belangrijkste brug lag in '
-        'Arnhem, over de rivier de Rijn.\n\n'
-        'Op 17 september 1944 sprongen duizenden Britse soldaten met een '
-        'parachute uit vliegtuigen. Ze landden op de hei, ver van de brug. '
-        'Ze moesten nog ongeveer 10 kilometer lopen!\n\n'
-        'Vanuit dit huis gaf de Britse generaal Urquhart zijn bevelen. Dat zijn '
-        'opdrachten voor de soldaten. Hier werd de verdediging van '
-        'Oosterbeek geleid. Nu is het huis een museum: het Airborne Museum.',
+        'Tegenwoordig is het een museum waar bezoekers meer leren over '
+        'de gebeurtenissen van 1944. Operatie Market Garden maakte deel '
+        'uit van de bevrijding van West-Europa.',
   ),
   'cemetery': LocationText(
     teaser:
@@ -146,37 +135,15 @@ const Map<String, LocationText> locationTextsA = {
 const Map<String, LocationText> locationTextsB = {
   'hartenstein': LocationText(
     teaser:
-        'Een statige villa in Oosterbeek. In september 1944 werden hier '
-        'beslissingen genomen die de afloop van de slag bepaalden.',
+        'Onderzoek hoe een historische locatie en aanvullende bronnen '
+        'samen een beeld van het verleden geven.',
     shortDescription:
-        'Villa Hartenstein was tijdens de Slag om Arnhem het hoofdkwartier van '
-        'de Britse 1e Luchtlandingsdivisie onder generaal-majoor Roy Urquhart. '
-        'Vanuit hier werd de verdediging van Oosterbeek aangestuurd.',
+        'Villa Hartenstein verbindt een historische locatie met de huidige '
+        'presentatie van de Slag om Arnhem.',
     historyText:
-        'Na de doorbraak in Normandië leek de Duitse weerstand in het westen '
-        'te breken. Veldmaarschalk Montgomery wilde met Operatie Market Garden '
-        'de Siegfriedlinie omzeilen, de Rijn oversteken en het Ruhrgebied '
-        'bereiken – het industriële hart van Duitsland. De oorlog zou dan '
-        'vóór Kerstmis 1944 voorbij kunnen zijn.\n\n'
-        'Drie luchtlandingsdivisies (Market) moesten bruggen innemen bij '
-        'Eindhoven, Nijmegen en Arnhem. Het Britse XXX Corps van generaal '
-        'Horrocks (Garden) moest daarna over één weg ruim 100 km naar het '
-        'noorden oprukken. Arnhem was het verste doel.\n\n'
-        'Omdat er te weinig vliegtuigen waren, werd de Britse divisie in '
-        'meerdere dagen aangevoerd. De landingsterreinen bij Wolfheze en '
-        'Renkum lagen 8 tot 12 km van de brug, omdat de planners bang waren '
-        'voor Duits luchtafweergeschut dichter bij Arnhem en de grond daar '
-        'minder geschikt leek. Een deel van de troepen moest achterblijven '
-        'om die terreinen te bewaken.',
-    readMoreText:
-        // CONTROLEER: inlichtingen over Duitse pantsertroepen.
-        'Er waren waarschuwingen: het Nederlandse verzet en luchtfoto’s '
-        'wezen op Duitse pantservoertuigen bij Arnhem. Daar rustten de 9e en '
-        '10e SS-Panzerdivisie uit onder generaal Bittrich. De planners namen '
-        'die signalen niet serieus genoeg. Daarnaast werkten veel '
-        'radioverbindingen slecht, waardoor Urquhart lange tijd geen '
-        'contact had met zijn eenheden. Sinds 1978 is Hartenstein het '
-        'Airborne Museum.',
+        'Een museum kan gebeurtenissen in hun bredere context plaatsen, '
+        'maar een gebouw op zichzelf vertelt niet het volledige verhaal. '
+        'Een waarneming op deze plek vraagt daarom om bronnen en uitleg.',
   ),
   'mortierput': LocationText(
     teaser:
@@ -304,7 +271,7 @@ const Map<String, LocationText> locationTextsB = {
         'Sosabowski had al vóór de operatie kritiek op het plan. Na de slag '
         'kreeg hij van Britse leiders deels de schuld van het mislukken en '
         'werd hij uit zijn functie gezet. Pas veel later werd zijn rol '
-        'eerlijker beoordeeld; in 2006 kreeg de Poolse brigade postuum de '
+        'eerlijker beoordeeld; in 2006 kreeg de Poolse brigade de '
         'Militaire Willems-Orde. Het Drielse Veer ligt nu op fietsroutes '
         'als de Liberation Route, die plekken uit de oorlog met elkaar '
         'verbinden.',

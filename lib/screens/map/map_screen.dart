@@ -28,6 +28,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _locating = false;
   bool _legendOpen = false;
 
+  @override
+  void dispose() {
+    _map.dispose();
+    super.dispose();
+  }
+
   void _onTileError() {
     if (_tilesFailed) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -232,8 +238,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -245,11 +252,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 children: [
                   Icon(status.icon, size: 18, color: status.color),
                   const SizedBox(width: 6),
-                  Text('${status.label} · ${loc.place}'),
-                  if (fix != null)
-                    Text(
-                      ' · ${_formatDistance(GpsService.distanceTo(fix, loc))}',
+                  Expanded(
+                    child: Text(
+                      '${status.label} · ${loc.place}'
+                      '${fix != null ? ' · ${_formatDistance(GpsService.distanceTo(fix, loc))}' : ''}',
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: 10),

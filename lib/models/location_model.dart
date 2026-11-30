@@ -3,6 +3,8 @@ import 'package:latlong2/latlong.dart';
 import '../config/app_config.dart';
 import 'source_model.dart';
 
+export 'location_text_model.dart';
+
 class HistoricalLocation {
   const HistoricalLocation({
     required this.id,
@@ -31,22 +33,3 @@ class HistoricalLocation {
   LatLng get position => LatLng(latitude, longitude);
 }
 
-/// Teksten bij een locatie. Verschilt per route, omdat iedere route een
-/// eigen niveau heeft.
-class LocationText {
-  const LocationText({
-    required this.teaser,
-    required this.shortDescription,
-    required this.historyText,
-    this.readMoreText,
-  });
-
-  /// Korte tekst in de preview, vóór de GPS-controle.
-  final String teaser;
-
-  /// Eerste alinea op de ontgrendelde locatiepagina.
-  final String shortDescription;
-
-  final String historyText;
-  final String? readMoreText;
-}

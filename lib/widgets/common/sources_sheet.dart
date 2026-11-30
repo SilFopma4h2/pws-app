@@ -39,8 +39,16 @@ class _SourcesSheet extends StatelessWidget {
           for (final s in sources)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(s.title),
-              subtitle: Text(s.organization),
+              title: Text(s.code == null ? s.title : '${s.code} · ${s.title}'),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.organization),
+                  if (s.locator != null) Text(s.locator!),
+                  if (s.reviewNote != null) Text(s.reviewNote!),
+                  if (s.code != null && s.url != null) Text(s.url!),
+                ],
+              ),
               trailing: s.url == null ? null : const Icon(Icons.open_in_new),
               onTap: s.url == null
                   ? null

@@ -33,7 +33,7 @@ class IntroScreen extends StatelessWidget {
     (
       Icons.flag_outlined,
       'Ontgrendel de eindmissie',
-      'Bij de brug komt alles samen.',
+      'Na de missies komt alles samen.',
     ),
   ];
 

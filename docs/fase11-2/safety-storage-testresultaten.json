@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-30",
+  "results": [
+    {
+      "command": [
+        "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dart",
+        "format",
+        "lib/services/storage_service.dart",
+        "lib/providers/providers.dart",
+        "lib/app/router.dart",
+        "lib/screens/settings/settings_screen.dart",
+        "test/safety_storage_test.dart"
+      ],
+      "exit_code": 0,
+      "stdout": "Formatted lib/services/storage_service.dart\nFormatted lib/app/router.dart\nFormatted lib/screens/settings/settings_screen.dart\nFormatted test/safety_storage_test.dart\nFormatted 5 files (4 changed) in 0.01 seconds.\n",
+      "stderr": "Warning: Couldn't read file \"/Users/silfopma/.pub-cache/hosted/pub.dev/flutter_lints-6.0.0/lib/flutter.yaml\".\n"
+    },
+    {
+      "command": [
+        "flutter",
+        "test",
+        "--no-pub",
+        "test/safety_storage_test.dart"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "/opt/homebrew/share/flutter/bin/internal/update_engine_version.sh: line 71: /opt/homebrew/share/flutter/bin/cache/engine.stamp.tmp.16465: Operation not permitted\n/opt/homebrew/share/flutter/bin/internal/update_engine_version.sh: line 78: /opt/homebrew/share/flutter/bin/cache/engine.realm: Operation not permitted\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 2,
+      "stdout": "lib/models/location_model.dart:35: new blank line at EOF.\n",
+      "stderr": ""
+    }
+  ],
+  "flutter_test_cases_executed": 0,
+  "note": "Formattering en blokkade vastgelegd; geen geslaagde opslag-/widgettest of releasecontrole claimen."
+}

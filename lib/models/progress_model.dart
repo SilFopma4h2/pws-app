@@ -30,6 +30,9 @@ class ProgressState {
     this.finalMissionCompleted = false,
     this.reduceMotion = false,
     this.devModeUnlocked = false,
+    this.educationCompletedMissionIds = const {},
+    this.alternativeLocationIds = const {},
+    this.legacyFinalMissionCompleted = false,
   });
 
   final String? routeId;
@@ -45,40 +48,60 @@ class ProgressState {
   final bool finalMissionCompleted;
   final bool reduceMotion;
   final bool devModeUnlocked;
+  final Set<String> educationCompletedMissionIds;
+  final Set<String> alternativeLocationIds;
+  final bool legacyFinalMissionCompleted;
 
   bool get isGroup => mode == PlayMode.group;
 
+  bool isMissionDone(String id, RouteModel route) =>
+      route.missionById(id)?.designId == null
+      ? completedMissionIds.contains(id)
+      : educationCompletedMissionIds.contains(id);
+
   bool allMissionsDone(RouteModel route) =>
-      route.missionLocationIds.every(completedMissionIds.contains);
+      route.requiredIdsForFinal.isNotEmpty &&
+      route.requiredIdsForFinal.every(
+        (id) => route.missionById(id) != null && isMissionDone(id, route),
+      );
 
   bool finalMissionAvailable(RouteModel route) => allMissionsDone(route);
 
+  List<String> missingForFinal(RouteModel route) => [
+    for (final id in route.requiredIdsForFinal)
+      if (!isMissionDone(id, route)) id,
+  ];
+
+  Set<String> doneMissionIds(RouteModel route) => {
+    for (final id in route.allMissionIds)
+      if (isMissionDone(id, route)) id,
+  };
+
   LocationStatus statusOf(String locationId, RouteModel route) {
-    if (locationId == route.endLocationId) {
-      if (finalMissionCompleted) return LocationStatus.completed;
-      if (!allMissionsDone(route)) return LocationStatus.locked;
-      return discoveredLocationIds.contains(locationId)
-          ? LocationStatus.discovered
-          : LocationStatus.available;
-    }
-    if (completedMissionIds.contains(locationId)) {
+    if (!route.locationIds.contains(locationId)) return LocationStatus.locked;
+    if (route.missions.containsKey(locationId) && isMissionDone(locationId, route)) {
       return LocationStatus.completed;
     }
-    if (discoveredLocationIds.contains(locationId)) {
+    if (discoveredLocationIds.contains(locationId) ||
+        alternativeLocationIds.contains(locationId)) {
       return LocationStatus.discovered;
     }
     final index = route.locationIds.indexOf(locationId);
-    if (index == 0 ||
-        (index > 0 &&
-            completedMissionIds.contains(route.locationIds[index - 1]))) {
+    if (index == 0 || (index > 0 && _physicalStepDone(route.locationIds[index - 1], route))) {
       return LocationStatus.available;
     }
     return LocationStatus.locked;
   }
 
+  bool _physicalStepDone(String id, RouteModel route) =>
+      route.missions.containsKey(id)
+      ? isMissionDone(id, route)
+      : discoveredLocationIds.contains(id) || alternativeLocationIds.contains(id);
+
   /// The location the group should work on now, or null when all is done.
   String? currentLocationId(RouteModel route) {
     for (final id in route.locationIds) {
+      if (_physicalStepDone(id, route)) continue;
       final s = statusOf(id, route);
       if (s == LocationStatus.available || s == LocationStatus.discovered) {
         return id;
@@ -101,6 +124,9 @@ class ProgressState {
     bool? finalMissionCompleted,
     bool? reduceMotion,
     bool? devModeUnlocked,
+    Set<String>? educationCompletedMissionIds,
+    Set<String>? alternativeLocationIds,
+    bool? legacyFinalMissionCompleted,
   }) => ProgressState(
     routeId: routeId ?? this.routeId,
     mode: mode ?? this.mode,
@@ -113,9 +139,13 @@ class ProgressState {
     finalMissionCompleted: finalMissionCompleted ?? this.finalMissionCompleted,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     devModeUnlocked: devModeUnlocked ?? this.devModeUnlocked,
+    educationCompletedMissionIds: educationCompletedMissionIds ?? this.educationCompletedMissionIds,
+    alternativeLocationIds: alternativeLocationIds ?? this.alternativeLocationIds,
+    legacyFinalMissionCompleted: legacyFinalMissionCompleted ?? this.legacyFinalMissionCompleted,
   );
 
   Map<String, dynamic> toJson() => {
+    'schemaVersion': 2,
     'routeId': routeId,
     'mode': mode?.name,
     'safetyAccepted': safetyAccepted,
@@ -127,6 +157,9 @@ class ProgressState {
     'finalMissionCompleted': finalMissionCompleted,
     'reduceMotion': reduceMotion,
     'devModeUnlocked': devModeUnlocked,
+    'educationCompletedMissionIds': educationCompletedMissionIds.toList(),
+    'alternativeLocationIds': alternativeLocationIds.toList(),
+    'legacyFinalMissionCompleted': legacyFinalMissionCompleted,
   };
 
   factory ProgressState.fromJson(Map<String, dynamic> json) {
@@ -136,6 +169,7 @@ class ProgressState {
         ? null
         : QuizResult.fromJson((json[key] as Map).cast<String, dynamic>());
     final modeName = json['mode'] as String?;
+    final legacy = (json['schemaVersion'] as int? ?? 1) < 2;
     return ProgressState(
       routeId: json['routeId'] as String?,
       mode: modeName == null ? null : PlayMode.values.byName(modeName),
@@ -145,9 +179,13 @@ class ProgressState {
       clueIds: strings('clueIds'),
       preQuiz: quiz('preQuiz'),
       postQuiz: quiz('postQuiz'),
-      finalMissionCompleted: json['finalMissionCompleted'] as bool? ?? false,
+      finalMissionCompleted: !legacy && (json['finalMissionCompleted'] as bool? ?? false),
       reduceMotion: json['reduceMotion'] as bool? ?? false,
       devModeUnlocked: json['devModeUnlocked'] as bool? ?? false,
+      educationCompletedMissionIds: strings('educationCompletedMissionIds'),
+      alternativeLocationIds: strings('alternativeLocationIds'),
+      legacyFinalMissionCompleted: (json['legacyFinalMissionCompleted'] as bool? ?? false) ||
+          (legacy && (json['finalMissionCompleted'] as bool? ?? false)),
     );
   }
 }

@@ -14,6 +14,9 @@ enum GpsOutcome {
   unavailable,
   timeout,
   poorAccuracy,
+
+  /// User allowed only approximate location (iOS "Precise: off", Android).
+  reducedAccuracy,
 }
 
 class GpsCheckResult {
@@ -101,6 +104,10 @@ class GpsService {
           permission == LocationPermission.unableToDetermine) {
         return (null, GpsOutcome.permissionDenied);
       }
+      if (await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced) {
+        return (null, GpsOutcome.reducedAccuracy);
+      }
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
@@ -167,6 +174,10 @@ class GpsService {
       case GpsOutcome.timeout:
         return 'Het bepalen van $je locatie duurt te lang. Ga eventueel even '
             'op een open plek staan en probeer het opnieuw.';
+      case GpsOutcome.reducedAccuracy:
+        return 'De app mag alleen $je ongeveer-locatie gebruiken. Zet '
+            '"nauwkeurige locatie" aan in de instellingen van $je telefoon '
+            'en probeer het opnieuw.';
       case GpsOutcome.poorAccuracy:
         return 'We kunnen $je locatie nog niet nauwkeurig genoeg bepalen. '
             'Controleer of locatievoorzieningen aanstaan en probeer het '

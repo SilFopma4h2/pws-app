@@ -2,9 +2,26 @@
 
 Een educatieve fietsmissie over **Operatie Market Garden** en de **Slag om Arnhem**, gemaakt als prototype voor ons profielwerkstuk (PWS).
 
-Leerlingen (ca. 10–16 jaar) fietsen langs echte historische locaties in Oosterbeek, Driel en Arnhem. Op iedere plek ontgrendelen ze met GPS een "dossier", lezen ze een stuk van het verhaal en voeren ze een opdracht uit. Elke voltooide missie levert een aanwijzing op voor het missieboek. Bij de John Frostbrug komt alles samen in de eindmissie: *Waarom slaagde Operatie Market Garden bij Arnhem niet zoals gepland?*
+Leerlingen (ca. 10–16 jaar) fietsen langs echte historische locaties in Oosterbeek, Driel en Arnhem. Op iedere plek ontgrendelen ze met GPS een "dossier", lezen ze een stuk van het verhaal en voeren ze een opdracht uit. Elke voltooide missie levert een aanwijzing op voor het missieboek. Na alle missies volgt een digitale eindmissie (MS07) op een rustige plek; daarvoor hoeft niemand naar een laatste locatie. De centrale vraag blijft: *Waarom slaagde Operatie Market Garden bij Arnhem niet zoals gepland?*
 
 Er zijn geen punten, geen scores en geen timers. Voortgang zie je aan ontdekte locaties, voltooide missies en verzamelde aanwijzingen.
+
+## Fase 11 — proefmissie Hartenstein
+
+De conceptinhoud staat in [Missie_Market_Garden_fase11_inhoudspakket.md](Missie_Market_Garden_fase11_inhoudspakket.md).
+Alleen MS01 A/B is als proef uitgewerkt. Niveau A heeft een meerkeuzevraag;
+niveau B heeft een open, ongescoorde reflectie met optionele, niet-opgeslagen
+notitie en voorbeeldargumenten. De bestaande fysieke routes zijn behouden.
+
+Lees [het wijzigings- en beoordelingsverslag](docs/fase11/proefmissie-ms01.md)
+voor de precieze wijzigingen, gekoppelde E-labels, bronstatus, leerlingeninbreng
+en werkelijke testresultaten. De inmiddels aangeleverde definities van E01–E20 en
+L01–L12 staan ongewijzigd in [het centrale projectkader](docs/projectkader/eisen-en-leerdoelen.md).
+De hercontrole staat in [het fase-11.1-rapport](docs/fase11-1/eindrapport.md).
+Stand na fase 12: zie [het fase-12-eindrapport](docs/fase12/eindrapport.md) en [het eindtestformulier](docs/fase12/eindtestformulier.md).
+MS02–MS06 zijn in fase 11.2 aan de bestaande locaties gekoppeld, zie
+[het fase-11.2-rapport](docs/fase11-2/eindrapport.md). In fase 12 zijn ook de
+introductie, MS05 (digitaal dossier) en MS07 (digitale eindmissie) gekoppeld.
 
 ---
 
@@ -106,7 +123,7 @@ Bestand: **`lib/data/routes.dart`**
 Iedere route heeft een lijst `locationIds`. De volgorde in die lijst is de fietsvolgorde.
 
 - De **eerste** id is het startpunt.
-- De **laatste** id is de plek van de **eindmissie** (nu voor beide routes `john_frostbrug`).
+- De **laatste** id is het fysieke eindpunt (nu `john_frostbrug`). De eindmissie hangt daar sinds fase 12 niet meer van af: zij opent zodra alle missies (inclusief het digitale dossier MS05) zijn afgerond.
 
 ```dart
 RouteModel(
@@ -145,7 +162,7 @@ Per locatie:
 
 ## Missies aanpassen
 
-Bestand: **`lib/data/missions.dart`** (eindmissie: **`lib/data/final_mission.dart`**)
+Bestand: **`lib/data/missions.dart`** (fase-11-missies en eindmissie MS07: **`lib/data/phase11_educational_content.dart`**; de oorspronkelijke eindmissie blijft bewaard in **`lib/data/final_mission.dart`**)
 
 Een missie bestaat uit een of meer opdrachten (`tasks`). Iedere opdracht heeft een `type`:
 
@@ -159,6 +176,7 @@ Een missie bestaat uit een of meer opdrachten (`tasks`). Iedere opdracht heeft e
 | `ordering` | Gebeurtenissen in volgorde slepen | `items` (in de **goede** volgorde, de app husselt) |
 | `matching` | Persoon ↔ rol koppelen | `pairs` (goede combinaties, de app husselt) |
 | `textInput` | Kort antwoord/code typen | `acceptedAnswers` (hoofdletters/spaties maken niet uit) |
+| `reflection` | Nadenken/bespreken, eventueel een niet-opgeslagen notitie typen | Geen automatische beoordeling; `explanation` toont voorbeeldargumenten |
 
 `correctIndices` telt vanaf 0: `{0}` = eerste optie, `{1, 2}` = tweede én derde optie. Met meer dan één goed antwoord wordt het automatisch een meerkeuzevraag met vinkjes.
 
@@ -218,8 +236,9 @@ Hiermee testen jullie de app zonder naar iedere locatie te fietsen.
 
 **Activeren:**
 
-- Nu staat `developerMode = true` in `lib/config/app_config.dart`. Dan staat **Developer Mode** onderaan **Instellingen** (tandwiel rechtsboven).
-- Voor leerlingen: zet `developerMode = false`. Developer Mode is dan verborgen, maar nog bereikbaar door in Instellingen **7× op het versienummer** te tikken.
+- Developer Mode is uitsluitend toegestaan in een **debug-build** via `developerToolsAllowed = kDebugMode` in `lib/config/app_config.dart`.
+- In debug staat de ingang standaard onder **Instellingen**. Zet `developerMode = false` om daar alleen toegang via **7× op het versienummer** te gebruiken.
+- In release en profile zijn zowel de ingang als opgeslagen ontgrendeling en zeven tikken in code afgeschermd. De uitvoering van een release-/profiletest staat nog open. Gebruik een release-build voor reguliere gebruikers; deel geen debug-build uit.
 
 **Mogelijkheden:**
 
@@ -330,7 +349,22 @@ flutter analyze
 flutter test
 ```
 
-De tests controleren onder andere de GPS-tolerantie, het ontgrendelen van locaties, het opslaan van voortgang, het nakijken van alle opdrachtsoorten, of alle inhoud klopt (bestaan alle locaties, heeft iedere vraag een goed antwoord), en twee volledige doorlopen: de Hartenstein-missie en de eindmissie.
+De testcode controleert onder andere GPS-tolerantie, ontgrendeling, lokale
+voortgang, antwoordverwerking en de structuur van de inhoud. De schermtests
+bevatten de Hartenstein-missie en een eindmissie vanuit vooraf ingevulde
+voortgang; dit zijn geen twee volledige routes. Structuurtests bewijzen geen
+historische juistheid of didactische kwaliteit.
+
+Voor MS01 is ook een beperkte controle zonder Flutter-packages beschikbaar:
+
+```bash
+dart test/phase11_hartenstein_smoke.dart
+```
+
+Deze controle beoordeelt alleen model en missiegegevens. Zij vervangt geen
+widget-, opslag-, GPS-, apparaat- of inhoudelijke test. De Flutter-tests zijn
+tijdens deze ontwikkelstap geblokkeerd door de lokale SDK-cache en ontbrekende
+packages. Zie [het werkelijke testlog](docs/fase11/testresultaten-ms01.json).
 
 ## Historische inhoud
 

@@ -22,9 +22,9 @@ class RouteSelectionScreen extends ConsumerWidget {
       body: PageBody(
         children: [
           const Text(
-            'Beide routes eindigen bij de John Frostbrug, waar de eindmissie '
-            'wacht. Onderweg bezoeken jullie verschillende historische '
-            'locaties.',
+            'Beide routes eindigen bij de John Frostbrug. Onderweg bezoeken '
+            'jullie verschillende historische locaties. Na alle missies volgt '
+            'een digitale eindmissie op een rustige plek.',
           ),
           const SizedBox(height: 16),
           for (final r in routes)
@@ -33,7 +33,34 @@ class RouteSelectionScreen extends ConsumerWidget {
               child: _RouteCard(
                 route: r,
                 selected: r.id == selected,
-                onChoose: () {
+                onChoose: () async {
+                  final p = ref.read(progressProvider);
+                  final hasProgress =
+                      p.routeId != r.id &&
+                      (p.discoveredLocationIds.isNotEmpty ||
+                          p.completedMissionIds.isNotEmpty);
+                  if (hasProgress) {
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Route wisselen?'),
+                        content: const Text(
+                          'De voortgang van de huidige route wordt gewist.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Annuleer'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Wissel'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok != true || !context.mounted) return;
+                  }
                   ref.read(progressProvider.notifier).selectRoute(r.id);
                   final preDone = ref.read(progressProvider).preQuiz != null;
                   context.go(

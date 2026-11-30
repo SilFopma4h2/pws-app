@@ -58,11 +58,13 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
   @override
   Widget build(BuildContext context) {
     final route = ref.watch(selectedRouteProvider);
-    final mission = route?.missions[widget.locationId];
+    final mission = route?.missionById(widget.locationId);
     final loc = locations[widget.locationId];
+    // Digitaal dossier: geen fysieke stop, dus geen GPS-poort.
+    final digital = route?.digitalMissions.containsKey(widget.locationId) ?? false;
     final p = ref.watch(progressProvider);
 
-    if (mission == null || loc == null || route == null) {
+    if (mission == null || route == null || (loc == null && !digital)) {
       return Scaffold(
         appBar: AppBar(leading: homeLeading(context)),
         body: PageBody(
@@ -79,7 +81,9 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
     }
 
     final status = p.statusOf(widget.locationId, route);
-    if (status == LocationStatus.locked || status == LocationStatus.available) {
+    if (!digital &&
+        (status == LocationStatus.locked ||
+            status == LocationStatus.available)) {
       // Not unlocked via GPS (yet): send back to the location page.
       return Scaffold(
         appBar: AppBar(leading: homeLeading(context)),
@@ -104,7 +108,6 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
             ? _MissionDone(
                 key: const ValueKey('done'),
                 mission: mission,
-                locationTitle: loc.title,
               )
             : MissionRunner(
                 key: const ValueKey('runner'),
@@ -115,7 +118,10 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ArchiveLabel(loc.title, color: AppColors.red),
+                      ArchiveLabel(
+                        loc?.title ?? 'Digitaal dossier',
+                        color: AppColors.red,
+                      ),
                       const SizedBox(height: 8),
                       Text(mission.intro),
                     ],
@@ -128,22 +134,18 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
 }
 
 class _MissionDone extends ConsumerWidget {
-  const _MissionDone({
-    super.key,
-    required this.mission,
-    required this.locationTitle,
-  });
+  const _MissionDone({super.key, required this.mission});
 
   final Mission mission;
-  final String locationTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(progressProvider);
     final route = ref.watch(selectedRouteProvider)!;
+    final finalOpen =
+        p.finalMissionAvailable(route) && !p.finalMissionCompleted;
     final nextId = p.currentLocationId(route);
-    final next = nextId == null ? null : locations[nextId];
-    final isFinalNext = nextId == route.endLocationId;
+    final next = finalOpen || nextId == null ? null : locations[nextId];
     final respectful = mission.tone == MissionTone.respectful;
     final text = Theme.of(context).textTheme;
 
@@ -172,13 +174,11 @@ class _MissionDone extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ArchiveLabel(
-                  isFinalNext
-                      ? 'Eindmissie beschikbaar'
-                      : byMode(
-                          p,
-                          'Je volgende bestemming',
-                          'Jullie volgende bestemming',
-                        ),
+                  byMode(
+                    p,
+                    'Je volgende bestemming',
+                    'Jullie volgende bestemming',
+                  ),
                   color: AppColors.red,
                 ),
                 const SizedBox(height: 8),
@@ -191,6 +191,27 @@ class _MissionDone extends ConsumerWidget {
                     onPressed: () =>
                         context.pushReplacement('/location/${next.id}'),
                     child: const Text('Bekijk volgende bestemming'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (finalOpen)
+          DossierCard(
+            accent: AppColors.red,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ArchiveLabel(
+                  'Eindmissie beschikbaar',
+                  color: AppColors.red,
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => context.pushReplacement('/final'),
+                    child: const Text('Start eindmissie'),
                   ),
                 ),
               ],

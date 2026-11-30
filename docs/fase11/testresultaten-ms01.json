@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-30",
+  "baseline_commit": "4822312a8bb5e61697bbd304abdf236be64eb9d4",
+  "baseline_patch_sha256": "91208cba6c74d065f1a3bd63e65a1fc11b8359e3a8dd29f6f8698483cc235414",
+  "scope_preserved": {
+    "lib/data/routes.dart": true,
+    "lib/data/locations.dart": true,
+    "lib/data/clues.dart": true,
+    "lib/data/final_mission.dart": true,
+    "lib/data/quizzes.dart": true,
+    "lib/models/route_model.dart": true,
+    "lib/models/progress_model.dart": true,
+    "lib/services/storage_service.dart": true,
+    "lib/services/gps_service.dart": true,
+    "lib/services/navigation_service.dart": true,
+    "lib/app/router.dart": true,
+    "lib/app/theme.dart": true,
+    "lib/screens/final_mission/final_mission_screen.dart": true,
+    "lib/screens/final_mission/completion_screen.dart": true,
+    "lib/data/missions.dart buiten Hartenstein": true,
+    "lib/data/location_texts.dart buiten Hartenstein": true
+  },
+  "changed_dart_files_since_audit": [
+    "lib/config/app_config.dart",
+    "lib/data/historical_sources.dart",
+    "lib/data/location_texts.dart",
+    "lib/data/missions.dart",
+    "lib/models/mission_model.dart",
+    "lib/models/source_model.dart",
+    "lib/providers/providers.dart",
+    "lib/screens/location/location_screen.dart",
+    "lib/screens/settings/settings_screen.dart",
+    "lib/widgets/common/sources_sheet.dart",
+    "lib/widgets/missions/mission_context.dart",
+    "lib/widgets/missions/mission_runner.dart",
+    "lib/widgets/missions/reflection_task.dart",
+    "lib/widgets/missions/task_view.dart",
+    "test/flow_test.dart",
+    "test/logic_test.dart",
+    "test/phase11_hartenstein_smoke.dart",
+    "test/phase11_hartenstein_test.dart"
+  ],
+  "checks": [
+    {
+      "command": [
+        "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dart",
+        "test/phase11_hartenstein_smoke.dart"
+      ],
+      "exit_code": 0,
+      "stdout": "36 beperkte model-/datacontroles geslaagd.\nFlutter-, opslag-, apparaat- en inhoudelijke beoordelingen staan apart.\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dart",
+        "analyze",
+        "lib/models/mission_model.dart",
+        "lib/models/source_model.dart",
+        "lib/data/historical_sources.dart",
+        "lib/data/missions.dart",
+        "test/phase11_hartenstein_smoke.dart"
+      ],
+      "exit_code": 0,
+      "stdout": "Analyzing mission_model.dart, source_model.dart, historical_sources.dart, missions.dart, phase11_hartenstein_smoke.dart...\nNo issues found!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dart",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib",
+        "test"
+      ],
+      "exit_code": 0,
+      "stdout": "Formatted 67 files (0 changed) in 0.25 seconds.\n",
+      "stderr": "Warning: Couldn't read file \"/Users/silfopma/.pub-cache/hosted/pub.dev/flutter_lints-6.0.0/lib/flutter.yaml\".\n"
+    },
+    {
+      "command": [
+        "flutter",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "/opt/homebrew/share/flutter/bin/internal/update_engine_version.sh: line 71: /opt/homebrew/share/flutter/bin/cache/engine.stamp.tmp.13380: Operation not permitted\n/opt/homebrew/share/flutter/bin/internal/update_engine_version.sh: line 78: /opt/homebrew/share/flutter/bin/cache/engine.realm: Operation not permitted\n"
+    },
+    {
+      "command": [
+        "flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "/opt/homebrew/share/flutter/bin/internal/update_engine_version.sh: line 71: /opt/homebrew/share/flutter/bin/cache/engine.stamp.tmp.13411: Operation not permitted\n/opt/homebrew/share/flutter/bin/internal/update_engine_version.sh: line 78: /opt/homebrew/share/flutter/bin/cache/engine.realm: Operation not permitted\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "flutter_test_cases_planned": 37,
+  "flutter_test_cases_executed": 0,
+  "pure_dart_smoke_checks_passed": 36,
+  "limitations": [
+    "Geen Flutter-widget-, GPS-, opslag- of integratietest uitgevoerd.",
+    "Geen screenshots of visuele apparaatcontrole gemaakt.",
+    "Geen release- of profilebuild uitgevoerd.",
+    "Bronpassages door AI geraadpleegd; goedkeuring door beide leerlingen staat open.",
+    "Geen didactische of praktische routecontrole uitgevoerd."
+  ]
+}

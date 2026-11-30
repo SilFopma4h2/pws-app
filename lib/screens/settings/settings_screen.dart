@@ -42,16 +42,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     if (ok == true) {
-      await ref.read(progressProvider.notifier).reset();
-      if (mounted) context.go('/');
+      final saved = await ref.read(progressProvider.notifier).reset();
+      if (!mounted) return;
+      if (saved) {
+        context.go('/');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Wissen of opslaan is mislukt. Controleer de opslagmelding.',
+            ),
+          ),
+        );
+      }
     }
   }
 
-  void _onVersionTap() {
-    if (ref.read(devModeProvider)) return;
+  Future<void> _onVersionTap() async {
+    if (!AppConfig.developerToolsAllowed || ref.read(devModeProvider)) return;
     _versionTaps++;
     if (_versionTaps >= 7) {
-      ref.read(progressProvider.notifier).unlockDevMode();
+      final saved = await ref.read(progressProvider.notifier).unlockDevMode();
+      if (!saved || !mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Developer Mode is ingeschakeld.')),
       );
@@ -87,7 +99,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 label: Text('Samen'),
               ),
             ],
-            selected: {p.mode ?? PlayMode.group},
+            selected: {p.mode ?? PlayMode.solo},
             onSelectionChanged: (s) =>
                 ref.read(progressProvider.notifier).setMode(s.first),
           ),

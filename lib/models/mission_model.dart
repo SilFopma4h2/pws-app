@@ -1,3 +1,5 @@
+import 'source_model.dart';
+
 enum MissionType {
   multipleChoice,
   trueFalse,
@@ -7,7 +9,11 @@ enum MissionType {
   mapQuestion,
   imageObservation,
   informationCombination,
+  reflection,
 }
+
+/// Een concept is nog niet door beide leerlingen inhoudelijk goedgekeurd.
+enum MissionContentStatus { concept }
 
 /// Respectful missions (e.g. the cemetery) get calm feedback without
 /// celebration effects.
@@ -84,6 +90,9 @@ class MissionTask {
 
   bool get allowsMultiple => correctIndices.length > 1;
 
+  /// Een reflectie wordt afgerond, niet automatisch inhoudelijk nagekeken.
+  bool get isAutomaticallyAssessed => type != MissionType.reflection;
+
   /// Answer formats:
   /// - choice types / mapQuestion: Set&lt;int&gt;
   /// - ordering: List&lt;int&gt; of original item indices in the chosen order
@@ -91,6 +100,10 @@ class MissionTask {
   /// - textInput: String
   bool isCorrect(Object answer) {
     switch (type) {
+      case MissionType.reflection:
+        throw StateError(
+          'Een reflectie heeft geen automatisch juist antwoord.',
+        );
       case MissionType.ordering:
         final order = answer as List<int>;
         if (order.length != items.length) return false;
@@ -101,13 +114,19 @@ class MissionTask {
       case MissionType.matching:
         final map = answer as Map<int, int>;
         if (map.length != pairs.length) return false;
-        return map.entries.every((e) => e.key == e.value);
+        return map.entries.every(
+          (e) => e.key >= 0 && e.key < pairs.length && e.value >= 0 &&
+              e.value < pairs.length && e.key == e.value,
+        );
       case MissionType.textInput:
         final given = normalize(answer as String);
         return acceptedAnswers.any((a) => normalize(a) == given);
+      case MissionType.mapQuestion:
+        // Single pick; any of the correct points counts.
+        final picked = answer as Set<int>;
+        return picked.length == 1 && correctIndices.contains(picked.first);
       case MissionType.multipleChoice:
       case MissionType.trueFalse:
-      case MissionType.mapQuestion:
       case MissionType.imageObservation:
       case MissionType.informationCombination:
         final chosen = answer as Set<int>;
@@ -130,6 +149,12 @@ class MissionTask {
       'ö': 'o',
       'ú': 'u',
       'ü': 'u',
+      'â': 'a',
+      'ê': 'e',
+      'î': 'i',
+      'ô': 'o',
+      'û': 'u',
+      'ĳ': 'ij',
     };
     var out = s.trim().toLowerCase();
     accents.forEach((k, v) => out = out.replaceAll(k, v));
@@ -147,6 +172,14 @@ class Mission {
     required this.keyInsight,
     this.clueId,
     this.tone = MissionTone.normal,
+    this.designId,
+    this.contentStatus,
+    this.learningGoalIds = const [],
+    this.learningGoals = const [],
+    this.requirementIds = const [],
+    this.sources = const [],
+    this.observationInstruction,
+    this.transitionNote,
   });
 
   final String id;
@@ -161,4 +194,19 @@ class Mission {
   final String keyInsight;
   final String? clueId;
   final MissionTone tone;
+
+  /// Ontwerp-ID uit het inhoudspakket; vervangt de bestaande code-ID niet.
+  final String? designId;
+  final MissionContentStatus? contentStatus;
+
+  /// Inhoudelijke koppelingen; geen bewijs van beheersing of behaalde eisen.
+  /// Centrale definities: docs/projectkader/eisen-en-leerdoelen.md.
+  final List<String> learningGoalIds;
+  final List<String> requirementIds;
+
+  /// Concrete proefdoelen, ter beoordeling door leerlingen en docent.
+  final List<String> learningGoals;
+  final List<HistoricalSource> sources;
+  final String? observationInstruction;
+  final String? transitionNote;
 }

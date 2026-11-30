@@ -159,7 +159,7 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
                     if (p.statusOf(id, route) == LocationStatus.available) {
                       _n.discoverLocation(id);
                       _toast('${locations[id]?.title} ontgrendeld');
-                    } else if (id != route.endLocationId) {
+                    } else if (route.missions.containsKey(id)) {
                       _n.completeMission(id, route.missions[id]?.clueId);
                       _toast('${locations[id]?.title} voltooid');
                     }
@@ -187,7 +187,11 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
                         },
                         completedMissionIds: {
                           ...p.completedMissionIds,
-                          ...route.missionLocationIds,
+                          ...route.allMissionIds,
+                        },
+                        educationCompletedMissionIds: {
+                          ...p.educationCompletedMissionIds,
+                          ...route.allMissionIds,
                         },
                         clueIds: {
                           ...p.clueIds,
@@ -245,7 +249,7 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
                             onPressed: () => _n.discoverLocation(id),
                             child: const Text('Ontgrendel'),
                           ),
-                          if (id != route.endLocationId)
+                          if (route.missions.containsKey(id))
                             TextButton(
                               onPressed: () => _n.completeMission(
                                 id,
@@ -253,7 +257,7 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
                               ),
                               child: const Text('Voltooi'),
                             ),
-                          if (id != route.endLocationId)
+                          if (route.missions.containsKey(id))
                             TextButton(
                               onPressed: () => _n.reopenMission(
                                 id,
@@ -328,8 +332,6 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
             style: FilledButton.styleFrom(backgroundColor: AppColors.red),
             onPressed: () async {
               await _n.reset();
-              ref.read(simulatedPositionProvider.notifier).set(null);
-              ref.read(lastFixProvider.notifier).set(null);
               if (context.mounted) context.go('/');
             },
             icon: const Icon(Icons.delete_forever),

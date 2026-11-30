@@ -112,8 +112,14 @@ class StartScreen extends ConsumerWidget {
                           backgroundColor: AppColors.paper,
                           foregroundColor: AppColors.green,
                         ),
-                        onPressed: () =>
-                            context.go(resume ? '/route' : '/safety'),
+                        onPressed: () => context.go(
+                          !resume
+                              ? '/safety'
+                              : AppConfig.enablePreQuiz &&
+                                    progress.preQuiz == null
+                              ? '/quiz/pre'
+                              : '/route',
+                        ),
                         icon: const Icon(Icons.arrow_forward),
                         label: Text(
                           resume ? 'Verder met de missie' : 'Start de missie',

@@ -5,6 +5,7 @@ import 'choice_task.dart';
 import 'map_task.dart';
 import 'matching_task.dart';
 import 'ordering_task.dart';
+import 'reflection_task.dart';
 import 'text_input_task.dart';
 
 /// Picks the right widget for a task type.
@@ -16,6 +17,8 @@ class TaskView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     switch (task.type) {
+      case MissionType.reflection:
+        return ReflectionTask(task: task, onSubmit: onSubmit);
       case MissionType.ordering:
         return OrderingTask(task: task, onSubmit: onSubmit);
       case MissionType.matching:

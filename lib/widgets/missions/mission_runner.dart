@@ -6,9 +6,10 @@ import '../../models/mission_model.dart';
 import '../../utils/motion.dart';
 import '../common/archive.dart';
 import '../common/page_body.dart';
+import 'mission_context.dart';
 import 'task_view.dart';
 
-enum _Feedback { none, wrong, correct }
+enum _Feedback { none, wrong, correct, reflection }
 
 /// Runs the tasks of any mission one by one: answer → feedback/hints →
 /// next task. Calls [onFinished] after the last task.
@@ -38,7 +39,15 @@ class _MissionRunnerState extends ConsumerState<MissionRunner> {
   bool get _respectful => widget.mission.tone == MissionTone.respectful;
 
   void _onSubmit(Object answer) {
-    final ok = widget.mission.tasks[_index].isCorrect(answer);
+    if (_feedback == _Feedback.correct || _feedback == _Feedback.reflection) {
+      return;
+    }
+    final task = widget.mission.tasks[_index];
+    if (!task.isAutomaticallyAssessed) {
+      setState(() => _feedback = _Feedback.reflection);
+      return;
+    }
+    final ok = task.isCorrect(answer);
     setState(() => _feedback = ok ? _Feedback.correct : _Feedback.wrong);
   }
 
@@ -70,6 +79,7 @@ class _MissionRunnerState extends ConsumerState<MissionRunner> {
           widget.header!,
           const SizedBox(height: 16),
         ],
+        if (_index == 0) MissionContext(mission: mission),
         Row(
           children: [
             Expanded(
@@ -97,7 +107,9 @@ class _MissionRunnerState extends ConsumerState<MissionRunner> {
         ),
         const SizedBox(height: 16),
         AbsorbPointer(
-          absorbing: _feedback == _Feedback.correct,
+          absorbing:
+              _feedback == _Feedback.correct ||
+              _feedback == _Feedback.reflection,
           child: TaskView(
             key: ValueKey(task.id),
             task: task,
@@ -124,9 +136,59 @@ class _MissionRunnerState extends ConsumerState<MissionRunner> {
               busy: _finishing,
               onNext: _next,
             ),
+            _Feedback.reflection => _ReflectionPanel(
+              explanation: task.explanation,
+              buttonText: isLast ? 'Missie afronden' : 'Volgende opdracht',
+              busy: _finishing,
+              onNext: _next,
+            ),
           },
         ),
       ],
+    );
+  }
+}
+
+class _ReflectionPanel extends StatelessWidget {
+  const _ReflectionPanel({
+    required this.explanation,
+    required this.buttonText,
+    required this.busy,
+    required this.onNext,
+  });
+
+  final String explanation;
+  final String buttonText;
+  final bool busy;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: DossierCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Voorbeeldargumenten',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(explanation),
+            const SizedBox(height: 8),
+            const Text(
+              'Vergelijk deze argumenten met je eigen gedachte. Je antwoord '
+              'wordt niet automatisch als goed of fout beoordeeld.',
+            ),
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: busy ? null : onNext,
+              child: Text(buttonText),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Central switches for the prototype. Change values here, not in widgets.
 class AppConfig {
   AppConfig._();
@@ -7,10 +9,12 @@ class AppConfig {
   static const String appSubtitle = 'Een interactieve historische fietsmissie';
   static const String appVersion = '0.1.0';
 
-  /// true = Developer Mode is direct zichtbaar in Instellingen.
-  /// false = alleen bereikbaar door 7x op het versienummer te tikken.
-  /// Zet op false voordat leerlingen de app gebruiken.
-  static const bool developerMode = true;
+  /// Testhulpmiddelen zijn uitsluitend in een debug-build toegestaan.
+  /// Ook opgeslagen ontgrendeling mag deze grens niet omzeilen.
+  static const bool developerToolsAllowed = kDebugMode;
+
+  /// Zet op false om in debug alleen toegang via zeven tikken te gebruiken.
+  static const bool developerMode = developerToolsAllowed;
 
   static const bool enablePreQuiz = true;
   static const bool enablePostQuiz = true;

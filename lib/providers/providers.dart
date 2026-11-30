@@ -17,73 +17,193 @@ final storageProvider = Provider<StorageService>(
 final gpsServiceProvider = Provider((ref) => const GpsService());
 final navigationServiceProvider = Provider((ref) => const NavigationService());
 
-/// All persisted progress. Every change is saved immediately.
+/// Zichtbare opslagstatus; procesvoortgang is geen gemeten leerprestatie.
+class PersistenceStatus {
+  const PersistenceStatus({
+    this.pendingWrites = 0,
+    this.errorMessage,
+    this.hasUnsavedChanges = false,
+  });
+
+  final int pendingWrites;
+  final String? errorMessage;
+  final bool hasUnsavedChanges;
+  bool get isSaving => pendingWrites > 0;
+}
+
+class PersistenceStatusNotifier extends Notifier<PersistenceStatus> {
+  bool _disposed = false;
+
+  @override
+  PersistenceStatus build() {
+    ref.onDispose(() => _disposed = true);
+    final storage = ref.read(storageProvider);
+    if (!storage.hasLoadedProgress) storage.loadProgress();
+    return PersistenceStatus(errorMessage: storage.loadWarning);
+  }
+
+  void beginWrite() {
+    if (_disposed) return;
+    state = PersistenceStatus(
+      pendingWrites: state.pendingWrites + 1,
+      errorMessage: state.errorMessage,
+      hasUnsavedChanges: true,
+    );
+  }
+
+  void finishWrite({required bool hasUnsavedChanges, String? errorMessage}) {
+    if (_disposed) return;
+    state = PersistenceStatus(
+      pendingWrites: state.pendingWrites > 0 ? state.pendingWrites - 1 : 0,
+      errorMessage: hasUnsavedChanges
+          ? errorMessage ?? state.errorMessage
+          : null,
+      hasUnsavedChanges: hasUnsavedChanges,
+    );
+  }
+}
+
+final persistenceStatusProvider =
+    NotifierProvider<PersistenceStatusNotifier, PersistenceStatus>(
+      PersistenceStatusNotifier.new,
+    );
+
+/// Mutaties blijven direct zichtbaar; kritieke schermen wachten op true.
+/// Schrijven gebeurt op volgorde en een fout wordt niet stilzwijgend genegeerd.
 class ProgressNotifier extends Notifier<ProgressState> {
+  Future<void> _saveQueue = Future<void>.value();
+  int _revision = 0;
+
   @override
   ProgressState build() => ref.read(storageProvider).loadProgress();
 
-  void _set(ProgressState next) {
+  Future<bool> _set(ProgressState next, {bool clearFirst = false}) {
     state = next;
-    ref.read(storageProvider).saveProgress(next);
+    final revision = ++_revision;
+    final status = ref.read(persistenceStatusProvider.notifier);
+    final storage = ref.read(storageProvider);
+    status.beginWrite();
+    final result = _saveQueue.then((_) async {
+      try {
+        if (clearFirst) await storage.clear();
+        await storage.saveProgress(next);
+        status.finishWrite(hasUnsavedChanges: revision != _revision);
+        return true;
+      } catch (_) {
+        status.finishWrite(
+          hasUnsavedChanges: true,
+          errorMessage:
+              'Voortgang kon niet worden opgeslagen. Probeer opnieuw en '
+              'sluit de app nog niet.',
+        );
+        return false;
+      }
+    });
+    _saveQueue = result.then<void>((_) {});
+    return result;
   }
 
-  void acceptSafety() => _set(state.copyWith(safetyAccepted: true));
-  void setMode(PlayMode mode) => _set(state.copyWith(mode: mode));
-  void selectRoute(String routeId) => _set(state.copyWith(routeId: routeId));
-  void setReduceMotion(bool v) => _set(state.copyWith(reduceMotion: v));
-  void unlockDevMode() => _set(state.copyWith(devModeUnlocked: true));
+  Future<bool> acceptSafety() => _set(state.copyWith(safetyAccepted: true));
+  Future<bool> setMode(PlayMode mode) => _set(state.copyWith(mode: mode));
+  Future<bool> retrySave() => _set(state);
 
-  void discoverLocation(String id) => _set(
-    state.copyWith(discoveredLocationIds: {...state.discoveredLocationIds, id}),
+  /// A different route starts from scratch: routes share location ids.
+  Future<bool> selectRoute(String routeId) => _set(
+    routeId == state.routeId
+        ? state
+        : ProgressState(
+            routeId: routeId,
+            mode: state.mode,
+            safetyAccepted: state.safetyAccepted,
+            reduceMotion: state.reduceMotion,
+            devModeUnlocked: state.devModeUnlocked,
+          ),
+  );
+  Future<bool> setReduceMotion(bool v) => _set(state.copyWith(reduceMotion: v));
+  Future<bool> unlockDevMode() {
+    if (!AppConfig.developerToolsAllowed) return Future.value(false);
+    return _set(state.copyWith(devModeUnlocked: true));
+  }
+
+  Future<bool> discoverLocation(String id, {bool alternative = false}) => _set(
+    alternative
+        ? state.copyWith(
+            alternativeLocationIds: {...state.alternativeLocationIds, id},
+          )
+        : state.copyWith(
+            discoveredLocationIds: {...state.discoveredLocationIds, id},
+          ),
   );
 
-  void completeMission(String locationId, String? clueId) => _set(
+  Future<bool> completeMission(String locationId, String? clueId) => _set(
     state.copyWith(
-      discoveredLocationIds: {...state.discoveredLocationIds, locationId},
       completedMissionIds: {...state.completedMissionIds, locationId},
+      educationCompletedMissionIds: {
+        ...state.educationCompletedMissionIds,
+        locationId,
+      },
       clueIds: {...state.clueIds, ?clueId},
     ),
   );
 
   /// Developer Mode: make a location fully open again.
-  void reopenMission(String locationId, String? clueId) => _set(
+  Future<bool> reopenMission(String locationId, String? clueId) => _set(
     state.copyWith(
       completedMissionIds: {...state.completedMissionIds}..remove(locationId),
+      educationCompletedMissionIds: {...state.educationCompletedMissionIds}
+        ..remove(locationId),
       clueIds: {...state.clueIds}..remove(clueId),
     ),
   );
 
-  void lockLocation(String locationId) => _set(
+  Future<bool> lockLocation(String locationId) => _set(
     state.copyWith(
       discoveredLocationIds: {...state.discoveredLocationIds}
+        ..remove(locationId),
+      alternativeLocationIds: {...state.alternativeLocationIds}
         ..remove(locationId),
     ),
   );
 
-  void completeFinalMission() =>
+  Future<bool> completeFinalMission() =>
       _set(state.copyWith(finalMissionCompleted: true));
 
-  void setFinalMissionCompleted(bool v) =>
+  Future<bool> setFinalMissionCompleted(bool v) =>
       _set(state.copyWith(finalMissionCompleted: v));
 
-  void saveQuiz(QuizResult result) => _set(
-    result.quizId == 'pre'
-        ? state.copyWith(preQuiz: result)
-        : state.copyWith(postQuiz: result),
-  );
+  /// The first result counts; retakes must not overwrite research data.
+  Future<bool> saveQuiz(QuizResult result) {
+    final isPre = result.quizId == 'pre';
+    if (result.quizId != 'pre' && result.quizId != 'post') {
+      return Future.value(false);
+    }
+    if ((isPre ? state.preQuiz : state.postQuiz) != null) return retrySave();
+    return _set(
+      isPre
+          ? state.copyWith(preQuiz: result)
+          : state.copyWith(postQuiz: result),
+    );
+  }
 
-  void clearQuiz(String quizId) => _set(
+  Future<bool> clearQuiz(String quizId) => _set(
     quizId == 'pre'
         ? state.copyWith(clearPreQuiz: true)
         : state.copyWith(clearPostQuiz: true),
   );
 
   /// Developer Mode: replace everything at once.
-  void replace(ProgressState next) => _set(next);
+  Future<bool> replace(ProgressState next) => _set(next);
 
-  Future<void> reset() async {
-    await ref.read(storageProvider).clear();
-    state = const ProgressState();
+  Future<bool> reset() async {
+    final saved = await _set(
+      ProgressState(reduceMotion: state.reduceMotion),
+      clearFirst: true,
+    );
+    if (saved) {
+      ref.read(simulatedPositionProvider.notifier).set(null);
+      ref.read(lastFixProvider.notifier).set(null);
+    }
+    return saved;
   }
 }
 
@@ -97,8 +217,9 @@ final selectedRouteProvider = Provider<RouteModel?>(
 
 final devModeProvider = Provider<bool>(
   (ref) =>
-      AppConfig.developerMode ||
-      ref.watch(progressProvider.select((p) => p.devModeUnlocked)),
+      AppConfig.developerToolsAllowed &&
+      (AppConfig.developerMode ||
+          ref.watch(progressProvider.select((p) => p.devModeUnlocked))),
 );
 
 /// Simulated GPS position from Developer Mode (not persisted).

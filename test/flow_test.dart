@@ -83,28 +83,24 @@ void main() {
     expect(find.text(history), findsOneWidget);
 
     await tap('Start missie');
-    for (final t in mission.tasks) {
-      if (t.type == MissionType.textInput) {
-        // First wrong + hint.
-        await tester.enterText(find.byType(TextField), 'Maas');
-        await tap('Controleer antwoord');
-        expect(find.text('Nog niet helemaal.'), findsOneWidget);
-        if (t.hints.isNotEmpty) {
-          await tap('Toon een hint');
-          expect(find.text(t.hints.first), findsOneWidget);
-        }
-        await tester.enterText(find.byType(TextField), t.acceptedAnswers.first);
-      } else {
-        for (final i in t.correctIndices) {
-          await tap(t.options[i]);
-        }
-      }
+    final task = mission.tasks.single;
+    expect(task.type, MissionType.multipleChoice);
+    // Test both incorrect options and the hint before choosing the correct one.
+    for (var i = 0; i < task.options.length; i++) {
+      if (task.correctIndices.contains(i)) continue;
+      await tap(task.options[i]);
       await tap('Controleer antwoord');
-      expect(find.text('Nog niet helemaal.'), findsNothing, reason: t.id);
-      await tap(
-        t == mission.tasks.last ? 'Missie afronden' : 'Volgende opdracht',
-      );
+      expect(find.text('Nog niet helemaal.'), findsOneWidget);
+      expect(find.text(task.wrongFeedback), findsOneWidget);
+      expect(storage.loadProgress().completedMissionIds, isEmpty);
     }
+    await tap('Toon een hint');
+    expect(find.text(task.hints.first), findsOneWidget);
+    await tap(task.options[task.correctIndices.single]);
+    await tap('Controleer antwoord');
+    expect(find.text('Nog niet helemaal.'), findsNothing);
+    expect(find.text(task.explanation), findsOneWidget);
+    await tap('Missie afronden');
 
     expect(find.text('Nieuwe aanwijzing ontdekt'), findsOneWidget);
     await tap('Verder');
