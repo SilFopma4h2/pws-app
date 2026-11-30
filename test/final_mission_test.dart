@@ -37,14 +37,16 @@ void main() {
     return (storage, container);
   }
 
-  // Alle missies afgerond, maar het fysieke eindpunt is NIET ontdekt (F02).
+  // Alle missies afgerond, maar de laatste stop is NIET met GPS ontdekt (F02).
   ProgressState allDone(RouteModel route, {Set<String> skip = const {}}) {
     final done = route.allMissionIds.toSet().difference(skip);
     return ProgressState(
       routeId: route.id,
       mode: PlayMode.solo,
       safetyAccepted: true,
-      discoveredLocationIds: route.missionLocationIds.toSet(),
+      discoveredLocationIds: route.locationIds
+          .take(route.locationIds.length - 1)
+          .toSet(),
       completedMissionIds: done,
       educationCompletedMissionIds: done,
       clueIds: {

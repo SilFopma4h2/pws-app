@@ -2,9 +2,23 @@
 
 Een educatieve fietsmissie over **Operatie Market Garden** en de **Slag om Arnhem**, gemaakt als prototype voor ons profielwerkstuk (PWS).
 
-Leerlingen (ca. 10–16 jaar) fietsen langs echte historische locaties in Oosterbeek, Driel en Arnhem. Op iedere plek ontgrendelen ze met GPS een "dossier", lezen ze een stuk van het verhaal en voeren ze een opdracht uit. Elke voltooide missie levert een aanwijzing op voor het missieboek. Na alle missies volgt een digitale eindmissie (MS07) op een rustige plek; daarvoor hoeft niemand naar een laatste locatie. De centrale vraag blijft: *Waarom slaagde Operatie Market Garden bij Arnhem niet zoals gepland?*
+Leerlingen (ca. 10–16 jaar) fietsen langs historische locaties in Oosterbeek (gemeente Renkum) en werken digitale dossiers uit. Op iedere plek ontgrendelen ze met GPS een "dossier", lezen ze een stuk van het verhaal en voeren ze een opdracht uit. Elke voltooide missie levert een aanwijzing op voor het missieboek. Na alle missies volgt een digitale eindmissie (MS07) op een rustige plek; daarvoor hoeft niemand naar een laatste locatie. De centrale vraag blijft: *Waarom slaagde Operatie Market Garden bij Arnhem niet zoals gepland?*
 
 Er zijn geen punten, geen scores en geen timers. Voortgang zie je aan ontdekte locaties, voltooide missies en verzamelde aanwijzingen.
+
+## Stand van het eindproduct (fase 13)
+
+Educatief prototype voor een HAVO 5-profielwerkstuk, geen commerciële app. Lees eerst
+[het eindrapport van fase 13](docs/fase13/eindrapport.md): routes, inhoud, historische
+correcties, tests, demonstratie-instructies en beperkingen.
+
+| Route | Fysieke stops | Digitale dossiers |
+|---|---|---|
+| A (basisschool) | Hartenstein → Oude Kerk → Airborne Begraafplaats | Oorlogsmonument (MS05) |
+| B (middelbare school) | Hartenstein → Oude Kerk → Memorial Dreyeroord → Airborne Begraafplaats | Drielse Veer (MS03), Oorlogsmonument (MS05) |
+
+Beide routes eindigen met de digitale eindmissie (MS07). Afstand en duur zijn nog niet
+gemeten. Alle inhoud is concept tot de historische controle is afgerond.
 
 ## Fase 11 — proefmissie Hartenstein
 
@@ -123,16 +137,19 @@ Bestand: **`lib/data/routes.dart`**
 Iedere route heeft een lijst `locationIds`. De volgorde in die lijst is de fietsvolgorde.
 
 - De **eerste** id is het startpunt.
-- De **laatste** id is het fysieke eindpunt (nu `john_frostbrug`). De eindmissie hangt daar sinds fase 12 niet meer van af: zij opent zodra alle missies (inclusief het digitale dossier MS05) zijn afgerond.
+- De eindmissie hangt niet aan een locatie: zij opent zodra alle missies, inclusief de digitale dossiers (`digitalMissions`), zijn afgerond.
+- Mortierput, Airborne at the Bridge en John Frostbrug zijn in fase 13 uit de routes gehaald. Hun teksten en missies staan nog in de databestanden en in Git.
 
 ```dart
+const _stopsA = ['hartenstein', 'oude_kerk', 'cemetery'];
+
 RouteModel(
   id: 'route_a',
   title: 'Route A',
-  subtitle: 'De perimeter van Oosterbeek',
-  locationIds: ['hartenstein', 'cemetery', 'mortierput', 'dreyeroord', 'oude_kerk', 'john_frostbrug'],
-  estimatedDistance: 'ca. 14 km',
-  estimatedDuration: 'ca. 3 uur',
+  locationIds: _stopsA,
+  estimatedDistance: _distanceOpen, // nog niet gemeten
+  missions: _missions(_stopsA, missionsA, phase11MissionsA),
+  digitalMissions: {'oorlogsmonument_oosterbeek': ...},
   ...
 ),
 ```

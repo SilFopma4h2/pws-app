@@ -13,7 +13,7 @@ class IntroScreen extends StatelessWidget {
     (
       Icons.place_outlined,
       'Bezoek historische plaatsen',
-      'In Oosterbeek, Driel en Arnhem.',
+      'In Oosterbeek, in de gemeente Renkum.',
     ),
     (
       Icons.auto_stories_outlined,

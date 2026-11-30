@@ -1,7 +1,12 @@
 // AANPASBARE PWS-INHOUD
 // Route A en Route B. Pas `locationIds` aan om locaties te verplaatsen of
-// de volgorde te veranderen. De eerste id is het startpunt, de laatste id is
-// de plek van de eindmissie. Gebruik de id's uit lib/data/locations.dart.
+// de volgorde te veranderen. De eerste id is het startpunt. De eindmissie is
+// digitaal en hangt niet aan een locatie. Gebruik de id's uit
+// lib/data/locations.dart.
+//
+// Fase 13: Mortierput, Airborne at the Bridge en John Frostbrug zijn uit de
+// routes gehaald (inhoud blijft in de databestanden en in Git, commit
+// 4807584). Afstand en duur zijn nog niet gemeten en worden niet geschat.
 
 import '../models/location_text_model.dart';
 import '../models/mission_model.dart';
@@ -25,86 +30,69 @@ Map<String, LocationText> _texts(
     if (base.containsKey(e.key)) e.key: e.value.toText(),
 };
 
+/// Alleen missies van fysieke stops in deze route; fase-11-versies gaan voor.
 Map<String, Mission> _missions(
+  List<String> locationIds,
   Map<String, Mission> base,
   Map<String, Mission> phase11,
-) => {
-  ...base,
-  for (final e in phase11.entries)
-    if (base.containsKey(e.key)) e.key: e.value,
-};
+) => {for (final id in locationIds) id: ?(phase11[id] ?? base[id])};
+
+const _distanceOpen = 'Afstand nog niet gemeten';
+const _durationOpen = 'Duur nog niet gemeten';
+const _stopsA = ['hartenstein', 'oude_kerk', 'cemetery'];
+// Dreyeroord is volgens de leerlingen praktisch gecontroleerd (fase 13).
+const _stopsB = ['hartenstein', 'oude_kerk', 'dreyeroord', 'cemetery'];
 
 final List<RouteModel> routes = [
   RouteModel(
     id: 'route_a',
     title: 'Route A',
-    subtitle: 'De perimeter van Oosterbeek',
+    subtitle: 'Oosterbeek in 1944',
     description:
-        'Volg de Britse verdediging door Oosterbeek: van het hoofdkwartier '
-        'via de Mortierput, het Witte Huis, de begraafplaats en de Oude Kerk '
-        'naar de brug in Arnhem. '
+        'Van het vroegere hoofdkwartier Hartenstein via de Oude Kerk naar de '
+        'Airborne Begraafplaats, met een digitaal dossier over inwoners. '
         'Voor de basisschool.',
-    locationIds: [
-      'hartenstein',
-      'mortierput',
-      'dreyeroord',
-      'cemetery',
-      'oude_kerk',
-      'airborne_bridge',
-      'john_frostbrug',
-    ],
-    estimatedDistance: 'ca. 12 km',
-    estimatedDuration: 'ca. 3,5 uur',
+    locationIds: _stopsA,
+    estimatedDistance: _distanceOpen,
+    estimatedDuration: _durationOpen,
     difficulty: 'Basisschool',
     texts: _texts(locationTextsA, phase11DossiersA),
-    missions: _missions(missionsA, phase11MissionsA),
+    missions: _missions(_stopsA, missionsA, phase11MissionsA),
     finalMission: finalMissionA,
     intro: phase11IntroA,
     digitalMissions: {
       'oorlogsmonument_oosterbeek':
           phase11MissionsA['oorlogsmonument_oosterbeek']!,
     },
-    finalMissionBuilder: (designs) => buildPhase11FinalMission(
-      advanced: false,
-      completedDesignIds: designs,
-    ),
+    finalMissionBuilder: (designs) =>
+        buildPhase11FinalMission(advanced: false, completedDesignIds: designs),
     preQuiz: preQuizA,
     postQuiz: postQuizA,
   ),
   RouteModel(
     id: 'route_b',
     title: 'Route B',
-    subtitle: 'Over de Rijn naar de brug',
+    subtitle: 'Oosterbeek, Renkum en de Rijn',
     description:
-        'Ontdek waarom de Rijn zo’n grote rol speelde: van Hartenstein door '
-        'de perimeter van Oosterbeek naar de brug en de verhalen van '
-        'Arnhem. '
-        'Voor de middelbare school.',
-    locationIds: [
-      'hartenstein',
-      'mortierput',
-      'dreyeroord',
-      'cemetery',
-      'oude_kerk',
-      'drielse_veer',
-      'airborne_bridge',
-      'john_frostbrug',
-    ],
-    estimatedDistance: 'ca. 15 km',
-    estimatedDuration: 'ca. 4,5 uur',
+        'Van Hartenstein via de Oude Kerk en Memorial Dreyeroord naar de '
+        'Airborne Begraafplaats, met digitale dossiers over de Rijnovergang '
+        'bij Driel en over inwoners. Voor de middelbare school.',
+    locationIds: _stopsB,
+    estimatedDistance: _distanceOpen,
+    estimatedDuration: _durationOpen,
     difficulty: 'Middelbare school',
     texts: _texts(locationTextsB, phase11DossiersB),
-    missions: _missions(missionsB, phase11MissionsB),
+    missions: _missions(_stopsB, missionsB, phase11MissionsB),
     finalMission: finalMissionB,
     intro: phase11IntroB,
+    // Drielse Veer: voorlopig digitaal, geen gecontroleerde stopplaats.
     digitalMissions: {
+      'drielse_veer': phase11MissionsB['drielse_veer']!,
       'oorlogsmonument_oosterbeek':
           phase11MissionsB['oorlogsmonument_oosterbeek']!,
     },
-    finalMissionBuilder: (designs) => buildPhase11FinalMission(
-      advanced: true,
-      completedDesignIds: designs,
-    ),
+    finalMissionBuilder: (designs) =>
+        buildPhase11FinalMission(advanced: true, completedDesignIds: designs),
     preQuiz: preQuizB,
     postQuiz: postQuizB,
   ),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:market_garden/data/missions.dart';
 import 'package:market_garden/data/routes.dart';
 import 'package:market_garden/models/mission_model.dart';
 
@@ -8,10 +9,23 @@ void main() {
     final b = routeById('route_b')!.missions;
     expect(a['oude_kerk']!.designId, 'MS02');
     expect(a['cemetery']!.designId, 'MS06');
-    expect(b['drielse_veer']!.designId, 'MS03');
+    expect(
+      routeById('route_b')!.digitalMissions['drielse_veer']!.designId,
+      'MS03',
+    );
+    expect(b.containsKey('drielse_veer'), isFalse);
     expect(b['dreyeroord']!.designId, 'MS04');
-    expect(a['mortierput']!.designId, isNull);
-    for (final m in [...a.values, ...b.values].where((m) => m.designId != null)) {
+    // Removed stops are out of the routes, their original content is kept.
+    for (final id in ['mortierput', 'airborne_bridge', 'john_frostbrug']) {
+      expect(a.containsKey(id), isFalse);
+      expect(b.containsKey(id), isFalse);
+    }
+    expect(missionsA['mortierput'], isNotNull);
+    expect(missionsB['airborne_bridge'], isNotNull);
+    for (final m in [
+      ...a.values,
+      ...b.values,
+    ].where((m) => m.designId != null)) {
       expect(m.clueId, isNotNull, reason: m.id);
     }
   });
@@ -26,7 +40,10 @@ void main() {
       );
       // MS05 is required for the final mission; the physical end point is not.
       expect(route.requiredIdsForFinal, contains('oorlogsmonument_oosterbeek'));
-      expect(route.requiredIdsForFinal, isNot(contains(route.endLocationId)));
+      expect(route.requiredIdsForFinal.toSet(), {
+        ...route.missionLocationIds,
+        ...route.digitalMissions.keys,
+      });
       expect(
         route.requiredIdsForFinal.every((m) => route.missionById(m) != null),
         isTrue,

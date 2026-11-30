@@ -22,9 +22,9 @@ class RouteSelectionScreen extends ConsumerWidget {
       body: PageBody(
         children: [
           const Text(
-            'Beide routes eindigen bij de John Frostbrug. Onderweg bezoeken '
-            'jullie verschillende historische locaties. Na alle missies volgt '
-            'een digitale eindmissie op een rustige plek.',
+            'Onderweg bezoeken jullie historische locaties in Oosterbeek en '
+            'werken jullie digitale dossiers uit. Na alle missies volgt een '
+            'digitale eindmissie op een rustige plek.',
           ),
           const SizedBox(height: 16),
           for (final r in routes)

@@ -310,7 +310,7 @@ const Map<String, LocationText> locationTextsB = {
         'Het einddoel van de operatie: om deze brug draaide alles.',
     shortDescription:
         'De verkeersbrug over de Rijn was het laatste en belangrijkste doel van '
-        'Operatie Market Garden. Sinds 1977 heet hij de John Frostbrug.',
+        'Operatie Market Garden. Sinds 1978 heet hij de John Frostbrug.',
     historyText:
         'Op de avond van 17 september 1944 bereikte het 2e Bataljon van '
         'luitenant-kolonel John Frost de noordkant van de brug. Een aanval op '

@@ -54,25 +54,17 @@ void main() {
       },
     );
 
-    test('de proefmissie activeert geen voorgestelde fysieke routes', () {
+    test('routes volgen de locatiekeuze uit fase 13', () {
       expect(routeById('route_a')!.locationIds, [
         'hartenstein',
-        'mortierput',
-        'dreyeroord',
-        'cemetery',
         'oude_kerk',
-        'airborne_bridge',
-        'john_frostbrug',
+        'cemetery',
       ]);
       expect(routeById('route_b')!.locationIds, [
         'hartenstein',
-        'mortierput',
+        'oude_kerk',
         'dreyeroord',
         'cemetery',
-        'oude_kerk',
-        'drielse_veer',
-        'airborne_bridge',
-        'john_frostbrug',
       ]);
       expect(missionsA['hartenstein']!.id, 'm_hartenstein_a');
       expect(missionsB['hartenstein']!.id, 'm_hartenstein_b');
@@ -175,7 +167,10 @@ void main() {
         final saved = storage.loadProgress();
         expect(saved.completedMissionIds, contains('hartenstein'));
         expect(saved.clueIds, contains('clue_distance'));
-        expect(saved.statusOf('mortierput', route), LocationStatus.available);
+        expect(
+          saved.statusOf(route.locationIds[1], route),
+          LocationStatus.available,
+        );
         if (answer.isNotEmpty) {
           expect(jsonEncode(saved.toJson()), isNot(contains(answer)));
         }
@@ -195,7 +190,7 @@ void main() {
           LocationStatus.completed,
         );
         expect(
-          restored.statusOf('mortierput', route),
+          restored.statusOf(route.locationIds[1], route),
           LocationStatus.available,
         );
         expect(restored.clueIds, contains('clue_distance'));

@@ -118,58 +118,9 @@ const List<QuizQuestion> _questionsB = [
     ],
     correctIndex: 2,
   ),
-  QuizQuestion(
-    id: 'q_german',
-    question: 'Waarom stuitten de Britten bij Arnhem op zo veel verzet?',
-    options: [
-      'Arnhem was de Duitse hoofdstad van Nederland',
-      'De 9e en 10e SS-Panzerdivisie rustten vlak bij Arnhem uit',
-      'Duitse troepen waren vooraf precies op de hoogte van het plan',
-      'De Nederlandse bevolking hielp de Duitsers',
-      'Weet ik niet',
-    ],
-    correctIndex: 1,
-  ),
-  // CONTROLEER: reden landingsterreinen (luchtafweer, ongeschikte polder).
-  QuizQuestion(
-    id: 'q_landing_zones',
-    question:
-        'Waarom landden de Britten 8 tot 12 km van de brug in plaats van '
-        'er vlak naast?',
-    options: [
-      'Ze wilden de Duitsers verrassen door van achteren te komen',
-      'De brug was op 17 september nog niet gebouwd',
-      'Open terrein dichtbij ontbrak en planners vreesden luchtafweer bij '
-          'de stad',
-      'De piloten kenden de weg niet',
-      'Weet ik niet',
-    ],
-    correctIndex: 2,
-  ),
-  QuizQuestion(
-    id: 'q_poles',
-    question: 'Wat was de rol van de Poolse brigade van Sosabowski?',
-    options: [
-      'Ze landden bij Driel om de Britten over de Rijn te versterken',
-      'Ze veroverden de brug bij Nijmegen',
-      'Ze verdedigden de brug in Arnhem samen met Frost',
-      'Ze vormden de voorhoede van XXX Corps',
-      'Weet ik niet',
-    ],
-    correctIndex: 0,
-  ),
-  QuizQuestion(
-    id: 'q_berlin',
-    question: 'Wat was Operatie Berlin (25/26 september 1944)?',
-    options: [
-      'Een nieuwe aanval op de brug in Arnhem',
-      'De luchtlanding van de Polen bij Driel',
-      'Een geallieerde opmars naar Berlijn',
-      'De evacuatie van de overlevenden over de Rijn',
-      'Weet ik niet',
-    ],
-    correctIndex: 3,
-  ),
+  // Fase 13: q_german, q_landing_zones, q_poles en q_berlin verwijderd. Hun
+  // inhoud (SS-divisies, landingsterreinen, Sosabowski, Operatie Berlin) wordt
+  // na de routekeuze niet meer behandeld. De vragen staan in Git (4807584).
   QuizQuestion(
     id: 'q_civilians',
     question: 'Wat waren de gevolgen van de slag voor de burgers?',

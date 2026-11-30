@@ -35,9 +35,9 @@ const phase11IntroA =
     'de geallieerden over de Rijn doorstoten. Beide onderdelen hadden elkaar '
     'nodig. Bij Arnhem kwam het grondleger niet op tijd. De gewenste '
     'doorbraak lukte niet.\n\n'
-    'Voor inwoners stopten de gevolgen toen niet. Ook in het dorp Renkum '
-    'moesten gezinnen schuilen en hun huis verlaten. Later volgden terugkeer '
-    'en herstel. Gebouwen, '
+    'Voor inwoners stopten de gevolgen toen niet. Een inwoner van het dorp '
+    'Renkum schreef later op hoe zijn familie in een kelder schuilde en '
+    'daarna moest evacueren. Dat is één persoonlijke herinnering. Gebouwen, '
     'verhalen en herdenkingsplaatsen helpen ons die geschiedenis te '
     'onderzoeken en te herinneren.';
 
@@ -51,9 +51,10 @@ const phase11IntroB =
     'De onderdelen waren afhankelijk van elkaar. Landingen op afstand van '
     'de Arnhemse brug en problemen met aanvoer en versterking bemoeilijkten '
     'de operatie. De gewenste doorbraak over de Rijn lukte niet.\n\n'
-    'Ook inwoners van het dorp Renkum kregen te maken met '
-    'oorlogsomstandigheden en evacuatie. '
-    'Terugkeer en herstel kwamen later. Tijdens de missies verbind je '
+    'Ook inwoners kregen te maken met oorlogsomstandigheden en evacuatie. '
+    'Persoonlijke herinneringen uit het dorp Renkum laten zien hoe één '
+    'familie dat beleefde; ze zijn niet representatief voor alle inwoners. '
+    'Tijdens de missies verbind je '
     'historische gebeurtenissen met plaatsen, persoonlijke herinneringen '
     'en herdenkingscultuur. Vraag telkens wat een bron wel en niet kan '
     'onderbouwen. Een afgeronde opdracht is geen bewijs dat je alles beheerst.';
@@ -79,20 +80,22 @@ const _riverContext =
 const _dreyeroordContext =
     'Op deze plek stond vroeger Hotel Dreyeroord. In september 1944 '
     'speelde het hotel een rol bij de gevechten. Het oorspronkelijke hotel '
-    'bestaat niet meer. Volgens het aangeleverde inhoudspakket heeft de '
-    'locatie nu een woonzorgfunctie; dit huidige gebruik moet nog worden '
-    'gecontroleerd. Een monument houdt de herinnering aan de historische '
-    'betekenis van het hotel zichtbaar.';
+    'bestaat niet meer: het is gesloopt. Op deze plek staat nu Het '
+    'Gastenhuis, een woonzorgvoorziening voor mensen met dementie. Een '
+    'monument houdt de herinnering aan de historische betekenis van het '
+    'hotel zichtbaar.';
 
 const _civilianContextA =
     'Het oorlogsmonument in Oosterbeek herinnert aan inwoners die tijdens '
-    'de Duitse bezetting door oorlogshandelingen omkwamen. In de gemeente '
-    'Renkum moesten gezinnen ook schuilen en later hun huis verlaten. '
+    'de Duitse bezetting door oorlogshandelingen omkwamen. Een inwoner van '
+    'het dorp Renkum schreef later op hoe zijn familie schuilde en daarna '
+    'moest evacueren. '
     'Evacuatie betekent dat mensen een gevaarlijke omgeving moeten verlaten. '
     'Het monument herdenkt een bredere periode dan alleen Market Garden.';
 
 const _civilianContextB =
-    'Gerard van der Schouw beschreef in 2001 zijn herinneringen aan '
+    'Gerard van der Schouw publiceerde in maart 2001 zijn persoonlijke '
+    'herinneringen aan '
     'september 1944 in het dorp Renkum. Hij vertelt dat gezinnen bescherming '
     'zochten en later moesten evacueren. Het oorlogsmonument in Oosterbeek '
     'heeft een bredere herdenkingsfunctie: het betreft burgers die tijdens '
@@ -145,7 +148,7 @@ const phase11DossiersB = <String, Phase11Dossier>{
     historyText: _riverContext,
   ),
   'dreyeroord': Phase11Dossier(
-    teaser: 'Digitaal en voorwaardelijk: herinnering aan een verdwenen hotel.',
+    teaser: 'Herinnering aan een verdwenen hotel.',
     shortDescription: 'Een monument en een oud gebouw zijn niet hetzelfde.',
     historyText: _dreyeroordContext,
   ),
@@ -435,17 +438,14 @@ const phase11MissionsB = <String, Mission>{
     requirementIds: ['E01', 'E03', 'E04', 'E05', 'E07', 'E08', 'E12', 'E13'],
     sources: phase11SourcesMs04,
     observationInstruction:
-        'Voorlopig digitaal. Een eventuele latere observatie gebeurt '
-        'uitsluitend vanuit een toegestane openbare stopplaats. '
-        'Geen toegang tot zorgterrein en geen foto\'s van bewoners.',
-    transitionNote:
-        'De projectpagina B073 was bij de AI-controle niet bereikbaar. '
-        'De actuele woonzorgfunctie en de fysieke stop moeten nog worden bevestigd.',
+        'Bekijk de plek alleen bij veilige stilstand vanaf de openbare weg. '
+        'Ga niet het terrein van de woonzorgvoorziening op en maak geen '
+        'foto\'s van bewoners of bezoekers.',
     keyInsight:
         'Herinnering kan blijven bestaan wanneer een locatie verandert.',
     completionText:
-        'Het digitale monumentdossier is afgerond. Dit betekent niet '
-        'dat de locatie is bezocht of vrij toegankelijk is verklaard.',
+        'Het monumentdossier is afgerond. Het terrein van de '
+        'woonzorgvoorziening is niet vrij toegankelijk.',
     tasks: [
       MissionTask(
         id: 'ms04_b_evidence',
@@ -522,7 +522,7 @@ const phase11MissionsB = <String, Mission>{
         id: 'ms05_b_memory',
         type: MissionType.multipleChoice,
         infoCards: [
-          'Bronparafrase B003: Gerard van der Schouw schreef in 2001 '
+          'Bronparafrase B003: Gerard van der Schouw publiceerde in maart 2001 '
               'zijn herinneringen aan 1944 in het dorp Renkum op. '
               'Hij beschrijft onder meer schuilen en evacuatie. '
               'Dit is een samenvatting, geen letterlijk broncitaat.',
@@ -743,8 +743,8 @@ Mission buildPhase11FinalMission({
           'De landingen lagen op afstand van de Arnhemse brug. '
               'Aanvoer en versterking verliepen niet zoals nodig. '
               'De doorbraak lukte niet.',
-          'Inwoners kregen ook na de operatie te maken met '
-              'evacuatie, terugkeer en herstel.',
+          'Persoonlijke herinneringen uit het dorp Renkum (B003) '
+              'beschrijven schuilen en evacuatie, ook na de operatie.',
         ],
         prompt:
             'Welke TWEE conclusies volgen uit deze informatie? '

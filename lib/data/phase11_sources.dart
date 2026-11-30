@@ -125,11 +125,21 @@ const phase11SourceB073 = HistoricalSource(
   title: 'Het Gastenhuis Oosterbeek',
   organization: 'Van Grunsven Groep',
   url: 'https://www.grunsvengroep.nl/projecten/zorgen/het-gastenhuis/',
-  locator: 'Projectpagina over het huidige gebruik van de locatie.',
-  reviewNote:
-      'Conceptbron — bij de AI-controle op 30 november 2026 gaf deze '
-      'pagina HTTP 403. De actuele woonzorgfunctie is in deze stap '
-      'niet extern bevestigd; beide leerlingen moeten dit controleren.',
+  locator:
+      'Projectpagina: het voormalige hotel is gesloopt en heeft plaatsgemaakt '
+      'voor de nieuwbouw van Het Gastenhuis (woonzorg bij dementie).',
+  reviewNote: _reviewNote,
+);
+
+const phase11SourceAPP05 = HistoricalSource(
+  code: 'APP05',
+  title: 'Het Gastenhuis Oosterbeek',
+  organization: 'Het Gastenhuis',
+  url: 'https://hetgastenhuis.nl/vestiging/oosterbeek/',
+  locator:
+      'Vestigingspagina: gevestigd op de plek van het voormalige hotel '
+      'Dreyeroord; sinds eind 2019 appartementen voor mensen met dementie.',
+  reviewNote: _reviewNote,
 );
 
 const phase11IntroductionSources = <HistoricalSource>[
@@ -151,6 +161,7 @@ const phase11SourcesMs03 = <HistoricalSource>[
 const phase11SourcesMs04 = <HistoricalSource>[
   phase11SourceB064,
   phase11SourceB073,
+  phase11SourceAPP05,
 ];
 
 const phase11SourcesMs05 = <HistoricalSource>[

@@ -91,23 +91,10 @@ void main() {
         completedMissionIds: route.missionLocationIds.toSet(),
         educationCompletedMissionIds: route.requiredIdsForFinal.toSet(),
       );
+      // No GPS discovery of any stop is needed for the digital final.
+      expect(all.discoveredLocationIds, isEmpty);
       expect(all.finalMissionAvailable(route), isTrue);
-      expect(all.discoveredLocationIds, isNot(contains(route.endLocationId)));
-      expect(
-        all.statusOf(route.endLocationId, route),
-        LocationStatus.available,
-      );
-      final done = all.copyWith(finalMissionCompleted: true);
-      expect(
-        done.statusOf(route.endLocationId, route),
-        LocationStatus.available,
-      );
-      expect(done.currentLocationId(route), route.endLocationId);
-      expect(
-        done.copyWith(discoveredLocationIds: {route.endLocationId})
-            .currentLocationId(route),
-        isNull,
-      );
+      expect(all.currentLocationId(route), isNull);
     });
 
     test('legacy completion does not prove current educational work', () {
@@ -150,20 +137,24 @@ void main() {
       expect(s.loadProgress().routeId, isNull);
     });
 
-    test('v1 storage is retained without claiming current final completion', () async {
-      SharedPreferences.setMockInitialValues({
-        'storageVersion': 1,
-        'progress': '{"routeId":"route_a","completedMissionIds":["hartenstein"],'
-            '"finalMissionCompleted":true}',
-      });
-      final s = StorageService(await SharedPreferences.getInstance());
-      final loaded = s.loadProgress();
-      expect(loaded.routeId, 'route_a');
-      expect(loaded.completedMissionIds, contains('hartenstein'));
-      expect(loaded.educationCompletedMissionIds, isEmpty);
-      expect(loaded.finalMissionCompleted, isFalse);
-      expect(loaded.legacyFinalMissionCompleted, isTrue);
-    });
+    test(
+      'v1 storage is retained without claiming current final completion',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'storageVersion': 1,
+          'progress':
+              '{"routeId":"route_a","completedMissionIds":["hartenstein"],'
+              '"finalMissionCompleted":true}',
+        });
+        final s = StorageService(await SharedPreferences.getInstance());
+        final loaded = s.loadProgress();
+        expect(loaded.routeId, 'route_a');
+        expect(loaded.completedMissionIds, contains('hartenstein'));
+        expect(loaded.educationCompletedMissionIds, isEmpty);
+        expect(loaded.finalMissionCompleted, isFalse);
+        expect(loaded.legacyFinalMissionCompleted, isTrue);
+      },
+    );
 
     test('corrupt data does not crash', () async {
       SharedPreferences.setMockInitialValues({
@@ -313,7 +304,7 @@ void main() {
         for (final id in r.missionLocationIds) {
           expect(r.missions[id], isNotNull, reason: '${r.id}: mission for $id');
         }
-        expect(r.endLocationId, 'john_frostbrug');
+        expect(r.missionLocationIds, r.locationIds, reason: r.id);
       }
     });
 
@@ -357,7 +348,11 @@ void main() {
     test('every quiz question is answerable', () {
       for (final r in routes) {
         for (final q in [...r.preQuiz.questions, ...r.postQuiz.questions]) {
-          expect(q.correctIndex, inInclusiveRange(0, q.options.length - 1), reason: q.id);
+          expect(
+            q.correctIndex,
+            inInclusiveRange(0, q.options.length - 1),
+            reason: q.id,
+          );
         }
       }
     });
