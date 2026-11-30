@@ -113,7 +113,7 @@ const Map<String, LocationText> locationTextsA = {
         'oorlog mensen uit veel landen raakte.',
   ),
   'john_frostbrug': LocationText(
-    teaser: 'Het einddoel! Hier komt alles samen wat je onderweg hebt ontdekt.',
+    teaser: 'Het einddoel van de operatie: om deze brug draaide alles.',
     shortDescription:
         'Dit is de brug waar het allemaal om draaide. Hij heet nu de John '
         'Frostbrug, naar de Britse leider die hier vocht.',
@@ -307,8 +307,7 @@ const Map<String, LocationText> locationTextsB = {
   ),
   'john_frostbrug': LocationText(
     teaser:
-        'Het einddoel van de operatie. Hier komt alles samen wat jullie '
-        'onderweg hebben ontdekt.',
+        'Het einddoel van de operatie: om deze brug draaide alles.',
     shortDescription:
         'De verkeersbrug over de Rijn was het laatste en belangrijkste doel van '
         'Operatie Market Garden. Sinds 1977 heet hij de John Frostbrug.',
