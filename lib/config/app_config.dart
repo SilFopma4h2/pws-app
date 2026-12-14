@@ -16,6 +16,10 @@ class AppConfig {
   /// Zet op false om in debug alleen toegang via zeven tikken te gebruiken.
   static const bool developerMode = developerToolsAllowed;
 
+  /// Alle locaties, missies en de eindmissie staan direct open, zonder GPS.
+  /// Zet op false om de route weer stap voor stap te ontgrendelen.
+  static bool unlockAll = true;
+
   static const bool enablePreQuiz = true;
   static const bool enablePostQuiz = true;
 

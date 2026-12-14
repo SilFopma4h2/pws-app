@@ -1,3 +1,4 @@
+import '../config/app_config.dart';
 import 'quiz_model.dart';
 import 'route_model.dart';
 
@@ -65,7 +66,8 @@ class ProgressState {
         (id) => route.missionById(id) != null && isMissionDone(id, route),
       );
 
-  bool finalMissionAvailable(RouteModel route) => allMissionsDone(route);
+  bool finalMissionAvailable(RouteModel route) =>
+      AppConfig.unlockAll || allMissionsDone(route);
 
   List<String> missingForFinal(RouteModel route) => [
     for (final id in route.requiredIdsForFinal)
@@ -82,7 +84,8 @@ class ProgressState {
     if (route.missions.containsKey(locationId) && isMissionDone(locationId, route)) {
       return LocationStatus.completed;
     }
-    if (discoveredLocationIds.contains(locationId) ||
+    if (AppConfig.unlockAll ||
+        discoveredLocationIds.contains(locationId) ||
         alternativeLocationIds.contains(locationId)) {
       return LocationStatus.discovered;
     }

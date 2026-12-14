@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../config/app_config.dart';
 import '../../data/locations.dart';
 import '../../models/progress_model.dart';
 import '../../providers/providers.dart';
@@ -126,18 +127,20 @@ class RouteOverviewScreen extends ConsumerWidget {
                     color: AppColors.red,
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    byMode(
-                      p,
-                      'Je hebt alle missies afgerond. De eindmissie kun je '
-                          'op een rustige plek doen; je hoeft niet naar een '
-                          'laatste locatie.',
-                      'Jullie hebben alle missies afgerond. De eindmissie '
-                          'kunnen jullie op een rustige plek doen; je hoeft '
-                          'niet naar een laatste locatie.',
+                  if (p.allMissionsDone(route)) ...[
+                    Text(
+                      byMode(
+                        p,
+                        'Je hebt alle missies afgerond. De eindmissie kun je '
+                            'op een rustige plek doen; je hoeft niet naar een '
+                            'laatste locatie.',
+                        'Jullie hebben alle missies afgerond. De eindmissie '
+                            'kunnen jullie op een rustige plek doen; je hoeft '
+                            'niet naar een laatste locatie.',
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
+                    const SizedBox(height: 14),
+                  ],
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
@@ -147,8 +150,10 @@ class RouteOverviewScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            )
-          else if (current != null)
+            ),
+          if (!p.finalMissionCompleted &&
+              current != null &&
+              (!finalOpen || AppConfig.unlockAll))
             DossierCard(
               accent: AppColors.red,
               padding: const EdgeInsets.all(18),

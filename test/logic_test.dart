@@ -64,6 +64,22 @@ void main() {
       expect(p.currentLocationId(route), route.locationIds[0]);
     });
 
+    test('unlockAll opens every location and the final mission', () {
+      AppConfig.unlockAll = true;
+      addTearDown(() => AppConfig.unlockAll = false);
+      for (final r in routes) {
+        const p = ProgressState();
+        for (final id in r.locationIds) {
+          expect(p.statusOf(id, r), LocationStatus.discovered);
+        }
+        expect(p.finalMissionAvailable(r), isTrue);
+        expect(
+          r.finalMissionFor({}).tasks.length,
+          r.finalMissionFor(r.allMissionIds.toSet()).tasks.length,
+        );
+      }
+    });
+
     test('completing a mission unlocks the next location', () {
       final p = ProgressState(
         discoveredLocationIds: {route.locationIds[0]},

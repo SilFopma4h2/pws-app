@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../config/app_config.dart';
 import '../../data/clues.dart';
 import '../../data/locations.dart';
 import '../../models/mission_model.dart';
@@ -145,7 +146,9 @@ class _MissionDone extends ConsumerWidget {
     final finalOpen =
         p.finalMissionAvailable(route) && !p.finalMissionCompleted;
     final nextId = p.currentLocationId(route);
-    final next = finalOpen || nextId == null ? null : locations[nextId];
+    final next = (finalOpen && !AppConfig.unlockAll) || nextId == null
+        ? null
+        : locations[nextId];
     final respectful = mission.tone == MissionTone.respectful;
     final text = Theme.of(context).textTheme;
 

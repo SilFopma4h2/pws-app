@@ -1,3 +1,4 @@
+import '../config/app_config.dart';
 import 'location_text_model.dart';
 import 'mission_model.dart';
 import 'quiz_model.dart';
@@ -72,7 +73,7 @@ class RouteModel {
     final builder = finalMissionBuilder;
     if (builder == null) return finalMission;
     final designs = <String>{
-      for (final id in completedIds)
+      for (final id in AppConfig.unlockAll ? allMissionIds : completedIds)
         if (missionById(id)?.designId != null) missionById(id)!.designId!,
     };
     return builder(designs);
